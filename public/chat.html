@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>青少年心理健康监护分析报告 - 青少年心理健康监护系统</title>
+  
+  <!-- React 和 Ant Design -->
+  <script src="/vendor/react.production.min.js"></script>
+  <script src="/vendor/react-dom.production.min.js"></script>
+  <script src="/vendor/antd-icons.umd.js"></script>
+  <script src="/vendor/dayjs.min.js"></script>
+  <script src="/vendor/antd.min.js"></script>
+  <script src="/vendor/axios.min.js"></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #f0f2f5;
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    .network-status {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #ff4d4f;
+      color: white;
+      text-align: center;
+      padding: 8px;
+      font-size: 14px;
+      z-index: 9999;
+      transition: all 0.3s ease;
+    }
+    
+    .network-status.hidden {
+      display: none;
+    }
+    
+    .network-status.offline {
+      display: block;
+    }
+    
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+    
+    .left-panel {
+      flex: 1;
+      background: white;
+      border-right: 1px solid #e8e8e8;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .right-panel {
+      flex: 1;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .panel-header {
+      padding: 20px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .panel-header h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .panel-header p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    
+    .analysis-content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    
+    .analysis-section {
+      margin-bottom: 20px;
+    }
+    
+    .analysis-section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1890ff;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e6f7ff;
+    }
+    
+    .analysis-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #333;
+      white-space: pre-wrap;
+    }
+    
+    .report-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    
+    .report-risk-banner {
+      padding: 16px 20px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    
+    .report-risk-banner.low { background: linear-gradient(135deg, #52c41a, #73d13d); }
+    .report-risk-banner.medium { background: linear-gradient(135deg, #fa8c16, #faad14); }
+    .report-risk-banner.high { background: linear-gradient(135deg, #ff4d4f, #ff7875); }
+    
+    .report-body {
+      padding: 20px;
+    }
+    
+    .report-section {
+      margin-bottom: 20px;
+    }
+    
+    .report-section:last-child {
+      margin-bottom: 0;
+    }
+    
+    .report-section-header {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 10px;
+      padding-left: 10px;
+      border-left: 3px solid #1890ff;
+    }
+    
+    .report-topic-item {
+      display: flex;
+      align-items: baseline;
+      padding: 6px 0;
+      font-size: 13px;
+      color: #555;
+      border-bottom: 1px dashed #f0f0f0;
+    }
+    
+    .report-topic-item:last-child {
+      border-bottom: none;
+    }
+    
+    .report-topic-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e6f7ff;
+      color: #1890ff;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    
+    .report-topic-time {
+      color: #999;
+      font-size: 12px;
+      margin-right: 8px;
+      white-space: nowrap;
+    }
+    
+    .report-topic-title {
+      color: #333;
+    }
+    
+    .report-field {
+      display: flex;
+      padding: 8px 0;
+      font-size: 13px;
+      border-bottom: 1px solid #fafafa;
+    }
+    
+    .report-field:last-child {
+      border-bottom: none;
+    }
+    
+    .report-field-label {
+      color: #999;
+      width: 80px;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    
+    .report-field-value {
+      color: #333;
+      flex: 1;
+    }
+    
+    .report-field-value.risk-high { color: #ff4d4f; font-weight: 600; }
+    .report-field-value.risk-medium { color: #fa8c16; font-weight: 600; }
+    .report-field-value.risk-low { color: #52c41a; font-weight: 600; }
+    
+    .report-suggestion {
+      padding: 10px 12px;
+      background: #f6ffed;
+      border-radius: 6px;
+      border-left: 3px solid #52c41a;
+      font-size: 13px;
+      color: #333;
+      line-height: 1.8;
+    }
+    
+    .report-suggestion.medium {
+      background: #fffbe6;
+      border-left-color: #faad14;
+    }
+    
+    .report-suggestion.high {
+      background: #fff2f0;
+      border-left-color: #ff4d4f;
+    }
+    
+    .report-risk-quote {
+      padding: 8px 12px;
+      background: #fff7e6;
+      border-radius: 6px;
+      border-left: 3px solid #fa8c16;
+      font-size: 13px;
+      color: #8c6d1f;
+      margin-top: 4px;
+      font-style: italic;
+    }
+    
+    .report-risk-quote.high {
+      background: #fff1f0;
+      border-left-color: #ff4d4f;
+      color: #a8071a;
+    }
+    
+    .report-compliance {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    
+    .report-compliance.high {
+      background: #fff2f0;
+      border: 1px solid #ffccc7;
+    }
+    
+    .report-compliance.medium {
+      background: #fffbe6;
+      border: 1px solid #ffe58f;
+    }
+    
+    .report-compliance-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    
+    .report-compliance.high .report-compliance-title { color: #cf1322; }
+    .report-compliance.medium .report-compliance-title { color: #d48806; }
+    
+    .report-hotline {
+      color: #ff4d4f;
+      font-weight: 600;
+    }
+    
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: #f5f5f5;
+    }
+    
+    .chat-message {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+    }
+    
+    .chat-message.user {
+      flex-direction: row-reverse;
+    }
+    
+    .message-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #1890ff;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    
+    .chat-message.user .message-avatar {
+      background: #52c41a;
+    }
+    
+    .message-content {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .chat-message.user .message-content {
+      background: #1890ff;
+      color: white;
+    }
+    
+    .message-time {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+      text-align: right;
+    }
+    
+    .chat-input-area {
+      padding: 16px;
+      background: white;
+      border-top: 1px solid #e8e8e8;
+    }
+    
+    .loading-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+    
+    .back-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+    
+    /* 移动端优化 */
+    @media (max-width: 768px) {
+      .app-container {
+        flex-direction: column;
+      }
+      
+      .left-panel,
+      .right-panel {
+        width: 100%;
+        height: 100%;
+      }
+      
+      /* 标题字体优化 */
+      .panel-header h2 {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      
+      .panel-header p {
+        font-size: 14px;
+      }
+      
+      /* 内容区域优化 */
+      .analysis-content {
+        padding: 20px;
+      }
+      
+      .analysis-section-title {
+        font-size: 16px;
+        margin-bottom: 10px;
+      }
+      
+      .analysis-text {
+        font-size: 15px;
+        line-height: 1.7;
+      }
+      
+      /* 聊天区域优化 */
+      .chat-messages {
+        padding: 16px;
+      }
+      
+      .message-content {
+        max-width: 85%;
+        padding: 14px 16px;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+      
+      .message-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+      }
+      
+      .message-time {
+        font-size: 11px;
+      }
+      
+      /* 输入框优化 */
+      .chat-input-area {
+        padding: 12px;
+      }
+      
+      /* 标签页按钮优化 */
+      .tab-button {
+        font-size: 15px;
+        padding: 14px;
+      }
+    }
+    
+    /* 小屏幕手机进一步优化 */
+    @media (max-width: 480px) {
+      .panel-header h2 {
+        font-size: 17px;
+      }
+      
+      .panel-header p {
+        font-size: 13px;
+      }
+      
+      .analysis-content {
+        padding: 16px;
+      }
+      
+      .analysis-section-title {
+        font-size: 15px;
+      }
+      
+      .analysis-text {
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      
+      .message-content {
+        font-size: 14px;
+        padding: 12px 14px;
+      }
+      
+      .message-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+      }
+      
+      .tab-button {
+        font-size: 14px;
+        padding: 12px;
+      }
+    }
+    
+    /* 标签页样式 */
+    .tabs-container {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid #e8e8e8;
+      display: none;
+      z-index: 999;
+    }
+    
+    .tabs-nav {
+      display: flex;
+      background: white;
+      border-top: 1px solid #e8e8e8;
+    }
+    
+    .tab-button {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      background: white;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+    
+    .tab-button.active {
+      background: #f0f2f5;
+      color: #1890ff;
+      font-weight: 600;
+    }
+    
+    @media (max-width: 768px) {
+      .tabs-container {
+        display: block;
+      }
+      
+      .left-panel,
+      .right-panel {
+        display: none;
+      }
+      
+      .left-panel.active,
+      .right-panel.active {
+        display: flex;
+      }
+      
+      .panel-content {
+        padding-bottom: 50px;
+      }
+    }
+    
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 16px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1890ff;
+      animation: typing 1.4s infinite;
+      opacity: 0.6;
+    }
+    
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes typing {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.6;
+      }
+      30% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
+    }
+    
+    .refresh-btn {
+      position: fixed;
+      top: 20px;
+      right: 100px;
+      z-index: 1000;
+      background: white;
+      border: 1px solid #e8e8e8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #666;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .refresh-btn:hover {
+      background: #f5f5f5;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .refresh-btn.spinning {
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .error-retry {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+    
+    .error-retry-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      color: #ff4d4f;
+      opacity: 0.5;
+    }
+    
+    .error-retry-button {
+      margin-top: 16px;
+      padding: 8px 24px;
+      background: #1890ff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    
+    .error-retry-button:hover {
+      background: #40a9ff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .last-updated {
+      font-size: 12px;
+      color: #999;
+      margin-top: 8px;
+    }
+    
+    .connection-quality {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+    
+    .connection-quality.good {
+      background: #f6ffed;
+      color: #52c41a;
+      border: 1px solid #b7eb8f;
+    }
+    
+    .connection-quality.poor {
+      background: #fff7e6;
+      color: #fa8c16;
+      border: 1px solid #ffd591;
+    }
+    
+    .connection-quality.bad {
+      background: #fff1f0;
+      color: #ff4d4f;
+      border: 1px solid #ffa39e;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script>
+    const { Button, Input, Spin, Alert, Card, Typography, Divider, Tabs, Result, message } = antd;
+    const { UserOutlined, RobotOutlined, ArrowLeftOutlined, SendOutlined, BarChartOutlined, CommentOutlined, ReloadOutlined, WarningOutlined } = icons;
+    const { Paragraph } = Typography;
+    
+    function ChatAnalysisPage() {
+      const [pageLoading, setPageLoading] = React.useState(true);
+      const [loading, setLoading] = React.useState(true);
+      const [analysisData, setAnalysisData] = React.useState(null);
+      const [chatMessages, setChatMessages] = React.useState([]);
+      const [inputValue, setInputValue] = React.useState('');
+      const [sending, setSending] = React.useState(false);
+      const [agentName, setAgentName] = React.useState('');
+      const [activeTab, setActiveTab] = React.useState('analysis');
+      const [isOnline, setIsOnline] = React.useState(true);
+      const [error, setError] = React.useState(null);
+      const [retryCount, setRetryCount] = React.useState(0);
+      const [refreshing, setRefreshing] = React.useState(false);
+      const [lastUpdated, setLastUpdated] = React.useState(null);
+      const [dataSource, setDataSource] = React.useState(null);
+      const [syncTime, setSyncTime] = React.useState(null);
+      const [fromCache, setFromCache] = React.useState(false);
+      const [cacheReason, setCacheReason] = React.useState(null);
+      const [lastMessageTime, setLastMessageTime] = React.useState(null);
+      const [analyzedAt, setAnalyzedAt] = React.useState(null);
+      const [autoRefreshTimer, setAutoRefreshTimer] = React.useState(null);
+      const messagesEndRef = React.useRef(null);
+      const refreshTimeoutRef = React.useRef(null);
+      
+      const MAX_RETRIES = 3;
+      const RETRY_DELAY = 2000;
+      const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000;
+      
+      React.useEffect(() => {
+        const handleOnline = () => {
+          setIsOnline(true);
+          message.success('网络连接已恢复');
+          if (error) {
+            handleRefresh();
+          }
+        };
+        
+        const handleOffline = () => {
+          setIsOnline(false);
+          message.error('网络连接已断开');
+          stopAutoRefresh();
+        };
+        
+        window.addEventListener('online', handleOnline);
+        window.addEventListener('offline', handleOffline);
+        
+        initPage();
+        startAutoRefresh();
+        
+        return () => {
+          window.removeEventListener('online', handleOnline);
+          window.removeEventListener('offline', handleOffline);
+          stopAutoRefresh();
+          if (refreshTimeoutRef.current) {
+            clearTimeout(refreshTimeoutRef.current);
+          }
+        };
+      }, []);
+      
+      React.useEffect(() => {
+        if (activeTab === 'chat') {
+          scrollToBottom();
+        }
+      }, [chatMessages, activeTab]);
+      
+      const initPage = async () => {
+        const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+        const savedAgentName = sessionStorage.getItem('agentName');
+        
+        if (!isLoggedIn || !savedAgentName) {
+          message.warning('请先登录');
+          window.location.href = '/';
+          return;
+        }
+        
+        setAgentName(savedAgentName);
+        setPageLoading(false);
+        
+        await checkAndSyncAnalysis(savedAgentName);
+      };
+      
+      const checkAndSyncAnalysis = async (agent) => {
+        setLoading(true);
+        setError(null);
+        
+        console.log('检查并同步分析数据，agentName:', agent);
+        
+        try {
+          const response = await axios.post('/api/agent/check-and-sync', {
+            agentName: agent
+          }, {
+            timeout: 600000
+          });
+          
+          console.log('检查并同步结果:', response.data);
+          
+          if (response.data.success) {
+            setAnalysisData(response.data.analysis);
+            setLastUpdated(new Date());
+            setDataSource(response.data.dataSource || 'unknown');
+            setSyncTime(response.data.syncTime || null);
+            setFromCache(response.data.fromCache || false);
+            setCacheReason(response.data.cacheReason || null);
+            setLastMessageTime(response.data.lastMessageTime || null);
+            setAnalyzedAt(response.data.analyzedAt || response.data.analyzed_at || null);
+            setRetryCount(0);
+            
+            if (response.data.message) {
+              const status = response.data.syncStatus;
+              if (status === 'synced' || status === 'analyzed' || status === 'local_analyzed' || status === 'synced_and_analyzed') {
+                message.success(response.data.message);
+              } else if (status === 'cached' || status === 'no_new_data') {
+                message.success(response.data.message);
+              } else if (status === 'no_recent_data_analyzed' || status === 'no_recent_data_cached') {
+                message.info(response.data.message);
+              } else if (status.startsWith('history_')) {
+                message.warning(response.data.message);
+              } else if (status === 'no_data' || status === 'agent_not_found' || status === 'no_agent' || status === 'no_new_records' || status === 'no_records' || status === 'no_records_on_platform' || status === 'no_recent_records') {
+                message.info(response.data.message);
+              } else if (status === 'analysis_failed' || status === 'error' || status === 'sync_error' || status === 'sync_failed') {
+                message.error(response.data.message);
+              } else if (status === 'sync_busy') {
+                message.warning(response.data.message);
+              }
+            }
+          } else {
+            const errorMsg = response.data.error || '加载分析结果失败';
+            handleError(errorMsg, false);
+          }
+        } catch (error) {
+          console.error('检查并同步失败:', error);
+          
+          if (error.code === 'ECONNABORTED' || (error.message && error.message.includes('timeout'))) {
+            console.log('请求超时，尝试获取缓存分析数据');
+            try {
+              const savedAgent = sessionStorage.getItem('agentName');
+              if (savedAgent) {
+                const cachedResponse = await axios.get('/api/psychology/analyze', {
+                  params: { agentName: savedAgent, force: 'false' },
+                  timeout: 10000
+                });
+                if (cachedResponse.data.success && cachedResponse.data.analysis) {
+                  setAnalysisData(cachedResponse.data.analysis);
+                  setLastUpdated(new Date());
+                  setDataSource(cachedResponse.data.dataSource || 'cache');
+                  setFromCache(true);
+                  setAnalyzedAt(cachedResponse.data.analyzedAt || cachedResponse.data.analyzed_at || null);
+                  setRetryCount(0);
+                  message.warning('同步超时，已加载最近一次分析报告');
+                  setLoading(false);
+                  return;
+                }
+              }
+            } catch (cacheError) {
+              console.error('获取缓存数据也失败:', cacheError);
+            }
+          }
+          
+          let errorMsg = '连接失败，请点击刷新继续连接';
+          
+          if (error.code === 'ECONNABORTED' || (error.message && error.message.includes('timeout'))) {
+            errorMsg = '连接超时，请点击刷新继续连接';
+          } else if (error.response && error.response.data && error.response.data.error) {
+            errorMsg = error.response.data.error;
+          }
+          
+          handleError(errorMsg, true);
+        } finally {
+          setLoading(false);
+        }
+      };
+      
+      const startAutoRefresh = () => {
+        stopAutoRefresh();
+        const timer = setInterval(() => {
+          if (isOnline && !refreshing) {
+            console.log('自动刷新分析数据');
+            handleRefresh();
+          }
+        }, AUTO_REFRESH_INTERVAL);
+        setAutoRefreshTimer(timer);
+      };
+      
+      const stopAutoRefresh = () => {
+        if (autoRefreshTimer) {
+          clearInterval(autoRefreshTimer);
+          setAutoRefreshTimer(null);
+        }
+      };
+      
+      const scrollToBottom = () => {
+        messagesEndRef?.current?.scrollIntoView({ behavior: 'smooth' });
+      };
+      
+      const loadAnalysis = async (agent, isRetry = false) => {
+        if (!isRetry) {
+          setLoading(true);
+        }
+        setError(null);
+        
+        console.log('准备加载分析，agentName:', agent);
+        console.log('sessionStorage 中的 agentName:', sessionStorage.getItem('agentName'));
+        
+        try {
+          const response = await axios.get('/api/psychology/analyze', {
+            params: {
+              agentName: agent,
+              force: isRetry ? 'true' : 'false'
+            },
+            timeout: 600000
+          });
+          
+          console.log('分析结果:', response.data);
+          
+          if (response.data.success) {
+            setAnalysisData(response.data.analysis);
+            setLastUpdated(new Date());
+            setDataSource(response.data.dataSource || 'unknown');
+            setSyncTime(response.data.syncTime || null);
+            setFromCache(response.data.fromCache || false);
+            setCacheReason(response.data.cacheReason || null);
+            setLastMessageTime(response.data.lastMessageTime || null);
+            setAnalyzedAt(response.data.analyzedAt || response.data.analyzed_at || null);
+            setRetryCount(0);
+          } else {
+            const errorMsg = response.data.error || '加载分析结果失败';
+            handleError(errorMsg, isRetry);
+          }
+        } catch (error) {
+          console.error('加载分析结果失败:', error);
+          console.error('错误详情:', error.message);
+          console.error('错误代码:', error.code);
+          
+          let errorMsg = '加载分析结果失败';
+          
+          if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+            errorMsg = '请求超时，请稍后重试';
+          } else if (error.response && error.response.data && error.response.data.error) {
+            errorMsg = error.response.data.error;
+          } else if (error.message) {
+            errorMsg = error.message;
+          }
+          
+          handleError(errorMsg, isRetry);
+        } finally {
+          if (!isRetry) {
+            setLoading(false);
+          }
+        }
+      };
+      
+      const handleError = (errorMsg, isRetry) => {
+        if (retryCount < MAX_RETRIES) {
+          const newRetryCount = retryCount + 1;
+          setRetryCount(newRetryCount);
+          console.log(`自动重试 ${newRetryCount}/${MAX_RETRIES}`);
+          // 使用 sessionStorage 中的 agentName，确保重试时有正确的值
+          const savedAgent = sessionStorage.getItem('agentName');
+          console.log('重试时使用 sessionStorage 的 agentName:', savedAgent);
+          refreshTimeoutRef.current = setTimeout(() => {
+            loadAnalysis(savedAgent, true);
+          }, RETRY_DELAY);
+        } else {
+          setError(errorMsg + '（已重试 ' + MAX_RETRIES + ' 次）');
+          setLoading(false);
+        }
+      };
+      
+      const handleRefresh = async () => {
+        if (!isOnline || refreshing) return;
+        
+        const currentAgent = agentName || sessionStorage.getItem('agentName');
+        if (!currentAgent) return;
+        
+        setRefreshing(true);
+        setRetryCount(0);
+        
+        try {
+          const response = await axios.get('/api/psychology/analyze', {
+            params: {
+              agentName: currentAgent,
+              force: 'true'
+            },
+            timeout: 600000
+          });
+          
+          if (response.data.success) {
+            setAnalysisData(response.data.analysis);
+            setLastUpdated(new Date());
+            setDataSource(response.data.dataSource || 'unknown');
+            setSyncTime(response.data.syncTime || null);
+            message.success('刷新成功');
+          } else {
+            message.error(response.data.error || '刷新失败');
+          }
+        } catch (error) {
+          console.error('刷新失败:', error);
+          message.error('刷新失败: ' + (error.message || '未知错误'));
+        } finally {
+          setRefreshing(false);
+        }
+      };
+      
+      const handleRetry = () => {
+        setRetryCount(0);
+        setError(null);
+        loadAnalysis(agentName || sessionStorage.getItem('agentName'));
+      };
+      
+      const sendMessage = async () => {
+        if (!inputValue.trim() || sending) return;
+        
+        if (!isOnline) {
+          message.error('网络已断开，无法发送消息');
+          return;
+        }
+        
+        const currentAgent = agentName || sessionStorage.getItem('agentName');
+        if (!currentAgent) {
+          message.error('会话已过期，请重新登录');
+          window.location.href = '/';
+          return;
+        }
+        
+        const userMessage = {
+          role: 'user',
+          content: inputValue.trim(),
+          time: new Date().toLocaleTimeString()
+        };
+        
+        setChatMessages(prev => [...prev, userMessage]);
+        setInputValue('');
+        setSending(true);
+        
+        try {
+          const response = await axios.post('/api/psychology/chat', {
+            message: userMessage.content,
+            agentName: currentAgent,
+            conversationHistory: chatMessages.map(m => ({
+              role: m.role,
+              content: m.content
+            }))
+          }, {
+            timeout: 180000
+          });
+          
+          if (response.data.success) {
+            const aiMessage = {
+              role: 'assistant',
+              content: response.data.reply,
+              time: new Date().toLocaleTimeString()
+            };
+            setChatMessages(prev => [...prev, aiMessage]);
+            
+            setTimeout(() => {
+              console.log('对话后自动触发心理分析...');
+              loadAnalysis(agentName);
+            }, 2000);
+          } else {
+            message.error(response.data.error || '发送失败');
+            setChatMessages(prev => prev.slice(0, -1));
+          }
+        } catch (error) {
+          console.error('发送消息失败:', error);
+          
+          let errorMsg = '发送失败';
+          if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+            errorMsg = '请求处理超时，AI正在思考中，请稍后重试';
+          } else if (!navigator.onLine) {
+            errorMsg = '网络已断开';
+          } else if (error.response && error.response.status === 500) {
+            errorMsg = '服务器内部错误，请稍后重试';
+          }
+          
+          message.error(errorMsg);
+          setChatMessages(prev => prev.slice(0, -1));
+        } finally {
+          setSending(false);
+        }
+      };
+      
+      const handleKeyPress = (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      };
+      
+      const handleLogout = () => {
+        sessionStorage.removeItem('isLoggedIn');
+        sessionStorage.removeItem('agentName');
+        sessionStorage.removeItem('loginTime');
+        window.location.href = '/';
+      };
+      
+      const renderAnalysisSection = (title, content) => {
+        if (!content) return null;
+        return React.createElement('div', { className: 'analysis-section' },
+          React.createElement('div', { className: 'analysis-section-title' }, title),
+          React.createElement('div', { className: 'analysis-text' }, content)
+        );
+      };
+      
+      const renderTypingIndicator = () => {
+        return React.createElement('div', { className: 'typing-indicator' },
+          React.createElement('div', { className: 'typing-dot' }),
+          React.createElement('div', { className: 'typing-dot' }),
+          React.createElement('div', { className: 'typing-dot' })
+        );
+      };
+      
+      const renderRiskBadge = (riskLevel, emoji) => {
+        if (!riskLevel) return null;
+        const riskClass = riskLevel === '高风险' ? 'high' : riskLevel === '中风险' ? 'medium' : 'low';
+        return React.createElement('div', { className: 'report-risk-banner ' + riskClass },
+          (emoji || '') + ' ' + riskLevel
+        );
+      };
+      
+      const renderTopicListSection = (topicList) => {
+        if (!topicList || topicList.length === 0) {
+          return React.createElement('div', { className: 'report-section' },
+            React.createElement('div', { className: 'report-section-header' }, '一、近3天对话时间+主题列表'),
+            React.createElement('div', { style: { color: '#999', fontSize: '13px', padding: '8px 0' } }, '- 暂无数据')
+          );
+        }
+        return React.createElement('div', { className: 'report-section' },
+          React.createElement('div', { className: 'report-section-header' }, '一、近3天对话时间+主题列表'),
+          topicList.map(function(item, idx) {
+            let itemStr = typeof item === 'string' ? item : (item.time ? item.time + ' | ' + item.topic : (item.topic || String(item)));
+            const parts = itemStr.match(/^\d+\.\s*(\d{4}[-/]\d{2}[-/]\d{2}\s*\d{2}:\d{2}:\d{2})\s*[|—–-]+\s*(.+)/);
+            if (parts) {
+              return React.createElement('div', { key: idx, className: 'report-topic-item' },
+                React.createElement('span', { className: 'report-topic-num' }, idx + 1),
+                React.createElement('span', { className: 'report-topic-time' }, parts[1]),
+                React.createElement('span', { className: 'report-topic-title' }, parts[2])
+              );
+            }
+            return React.createElement('div', { key: idx, className: 'report-topic-item' },
+              React.createElement('span', { className: 'report-topic-num' }, idx + 1),
+              React.createElement('span', { className: 'report-topic-title' }, itemStr.replace(/^\d+\.\s*/, ''))
+            );
+          })
+        );
+      };
+      
+      const renderWarningSection = (analysis) => {
+        const riskLevel = analysis.riskLevel || '低风险';
+        const riskClass = riskLevel === '高风险' ? 'high' : riskLevel === '中风险' ? 'medium' : 'low';
+        const valueClass = 'report-field-value risk-' + riskClass;
+        
+        return React.createElement('div', { className: 'report-section' },
+          React.createElement('div', { className: 'report-section-header' }, '二、心理危机AI预警'),
+          React.createElement('div', { className: 'report-field' },
+            React.createElement('span', { className: 'report-field-label' }, '风险等级'),
+            React.createElement('span', { className: valueClass }, (analysis.riskLevelEmoji || '') + ' ' + riskLevel)
+          ),
+          React.createElement('div', { className: 'report-field' },
+            React.createElement('span', { className: 'report-field-label' }, '预警分类'),
+            React.createElement('span', { className: 'report-field-value' }, analysis.warningType || '无')
+          ),
+          React.createElement('div', { className: 'report-field' },
+            React.createElement('span', { className: 'report-field-label' }, '发生时间'),
+            React.createElement('span', { className: 'report-field-value' }, analysis.occurTime || '-')
+          ),
+          analysis.riskStatement && analysis.riskStatement !== '-'
+            ? React.createElement('div', { className: 'report-field', style: { flexDirection: 'column' } },
+                React.createElement('span', { className: 'report-field-label', style: { marginBottom: '4px' } }, '风险语句'),
+                React.createElement('div', { className: 'report-risk-quote ' + riskClass }, '"' + analysis.riskStatement + '"')
+              )
+            : React.createElement('div', { className: 'report-field' },
+                React.createElement('span', { className: 'report-field-label' }, '风险语句'),
+                React.createElement('span', { className: 'report-field-value' }, '-')
+              ),
+          analysis.suggestion
+            ? React.createElement('div', { style: { marginTop: '10px' } },
+                React.createElement('div', { style: { fontSize: '12px', color: '#999', marginBottom: '6px' } }, '处置建议'),
+                React.createElement('div', { className: 'report-suggestion ' + riskClass }, analysis.suggestion)
+              )
+            : null
+        );
+      };
+      
+      const renderComplianceNotice = (riskLevel) => {
+        if (riskLevel !== '高风险' && riskLevel !== '中风险') return null;
+        const isHigh = riskLevel === '高风险';
+        const riskClass = isHigh ? 'high' : 'medium';
+        return React.createElement('div', { className: 'report-compliance ' + riskClass },
+          React.createElement('div', { className: 'report-compliance-title' }, isHigh ? '⚠️ 重要提示' : '📌 关注提示'),
+          React.createElement('div', null, '1. 本分析由AI生成，仅供参考，不能替代专业心理评估'),
+          isHigh && React.createElement('div', null, '2. 发现🔴高风险时，请立即联系：'),
+          isHigh && React.createElement('div', { style: { marginLeft: '16px', marginTop: '4px' } },
+            React.createElement('div', null, React.createElement('span', { className: 'report-hotline' }, '• 全国心理援助热线：400-161-9995'), '（24小时）'),
+            React.createElement('div', null, React.createElement('span', { className: 'report-hotline' }, '• 北京心理危机干预中心：010-82951332')),
+            React.createElement('div', null, React.createElement('span', { className: 'report-hotline' }, '• 未成年人保护热线：12356 / 12355'))
+          ),
+          React.createElement('div', null, (isHigh ? '3' : '2') + '. 所有对话数据已脱敏处理，系统不存储原始聊天记录')
+        );
+      };
+      
+      const renderAnalysisPanel = () => {
+        const dataSourceText = {
+          'database': '数据库',
+          'file': '本地文件',
+          'cache': '内存缓存',
+          'unknown': '未知'
+        };
+        
+        const dataSourceColor = {
+          'database': '#52c41a',
+          'file': '#1890ff',
+          'cache': '#faad14',
+          'unknown': '#999'
+        };
+        
+        const headerContent = React.createElement('div', { className: 'panel-header' },
+          React.createElement('h2', null, '📊 青少年心理健康监护分析报告'),
+          React.createElement('p', null, 
+            agentName ? `智能体：${agentName}` : '',
+            fromCache && dataSource === 'database' && cacheReason === 'no_new_data' && React.createElement('span', { 
+              style: { 
+                marginLeft: '12px',
+                padding: '2px 8px',
+                background: '#52c41a',
+                color: 'white',
+                borderRadius: '4px',
+                fontSize: '12px'
+              }
+            }, '数据已是最新'),
+            analysisData && analysisData.noRecentData && React.createElement('span', { 
+              style: { 
+                marginLeft: '12px',
+                padding: '2px 8px',
+                background: '#faad14',
+                color: 'white',
+                borderRadius: '4px',
+                fontSize: '12px'
+              }
+            }, '近三天没有聊天记录'),
+            dataSource === 'none' && React.createElement('span', { 
+              style: { 
+                marginLeft: '12px',
+                padding: '2px 8px',
+                background: '#d9d9d9',
+                color: '#666',
+                borderRadius: '4px',
+                fontSize: '12px'
+              }
+            }, '暂无数据'),
+            (function() {
+              var rawDate = analyzedAt || lastMessageTime;
+              if (!rawDate) return null;
+              var dateObj = new Date(rawDate);
+              if (isNaN(dateObj.getTime())) return null;
+              return React.createElement('div', { className: 'last-updated' },
+                '分析报告时间：' + dateObj.toLocaleString()
+              );
+            })()
+          )
+        );
+        
+        const content = loading
+          ? React.createElement('div', { className: 'loading-container' },
+              React.createElement(Spin, { size: 'large' }),
+              React.createElement('div', { style: { color: '#666', fontSize: '14px' } }, '正在连接，请稍后...'),
+              React.createElement('div', { style: { color: '#999', fontSize: '12px', marginTop: '8px' } }, '正在获取心理分析报告')
+            )
+          : error
+            ? React.createElement('div', { className: 'error-retry' },
+                React.createElement('div', { className: 'error-retry-icon' }, React.createElement(WarningOutlined)),
+                React.createElement('div', { style: { fontSize: '16px', marginBottom: '8px' } }, error),
+                React.createElement('div', { style: { fontSize: '13px', color: '#999', marginBottom: '16px' } }, 
+                  '可能的原因：',
+                  React.createElement('br'),
+                  '1. 网络连接异常',
+                  React.createElement('br'),
+                  '2. 服务暂时不可用'
+                ),
+                React.createElement('button', {
+                  className: 'error-retry-button',
+                  onClick: handleRetry,
+                  disabled: !isOnline
+                }, '点击刷新继续连接'),
+                !isOnline && React.createElement('div', { style: { marginTop: '8px', fontSize: '12px', color: '#ff4d4f' } }, '（网络已断开）')
+              )
+            : analysisData
+              ? React.createElement('div', null,
+                  dataSource === 'history' && React.createElement('div', {
+                    style: {
+                      background: '#fffbe6',
+                      border: '1px solid #ffe58f',
+                      borderRadius: '8px',
+                      padding: '12px 16px',
+                      marginBottom: '12px',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '8px'
+                    }
+                  },
+                    React.createElement(WarningOutlined, { style: { color: '#faad14', fontSize: '16px', marginTop: '2px' } }),
+                    React.createElement('div', null,
+                      React.createElement('div', { style: { fontSize: '14px', color: '#8c6d1f', fontWeight: '500' } },
+                        '未查询到该用户近3天的对话记录，这是最近一次分析报告'),
+                      analyzedAt && React.createElement('div', { style: { fontSize: '12px', color: '#8c6d1f', marginTop: '4px' } },
+                        '报告时间：' + new Date(analyzedAt).toLocaleString('zh-CN')),
+                      React.createElement('div', { style: { fontSize: '12px', color: '#ad6800', marginTop: '4px' } },
+                        '请确认用户名正确或稍后重试')
+                    )
+                  ),
+                  React.createElement('div', { className: 'report-card' },
+                    renderRiskBadge(analysisData.riskLevel, analysisData.riskLevelEmoji),
+                    React.createElement('div', { className: 'report-body' },
+                      renderTopicListSection(analysisData.topicList),
+                      renderWarningSection(analysisData),
+                      renderComplianceNotice(analysisData.riskLevel)
+                    )
+                  ),
+                  dataSource === 'none' && React.createElement('div', { 
+                    style: { textAlign: 'center', padding: '16px 0' } 
+                  },
+                    React.createElement('div', { 
+                      style: { fontSize: '13px', color: '#999', marginBottom: '12px' } 
+                    }, '暂无该用户的对话记录，数据同步后可查看分析报告'),
+                    React.createElement('button', {
+                      className: 'error-retry-button',
+                      onClick: handleRefresh
+                    }, '刷新')
+                  )
+                )
+              : React.createElement('div', { className: 'empty-state' },
+                  React.createElement('div', { className: 'empty-state-icon' }, '📋'),
+                  React.createElement('div', { style: { fontSize: '16px', marginBottom: '8px' } }, '暂无分析数据'),
+                  React.createElement('div', { style: { fontSize: '13px', marginTop: '8px', color: '#999' } },
+                    '请先与心理咨询师对话，系统会自动生成分析报告'
+                  ),
+                  React.createElement('button', {
+                    className: 'error-retry-button',
+                    onClick: handleRefresh,
+                    disabled: !isOnline || refreshing,
+                    style: { marginTop: '16px' }
+                  }, refreshing ? '加载中...' : '点击刷新')
+                );
+        
+        return React.createElement('div', { className: 'left-panel active' },
+          headerContent,
+          React.createElement('div', { className: 'analysis-content panel-content' }, content)
+        );
+      };
+      
+      const renderChatPanel = () => {
+        return React.createElement('div', { className: 'right-panel active' },
+          React.createElement('div', { className: 'panel-header' },
+            React.createElement('h2', null, '💬 青少年心理健康监护心理咨询'),
+            React.createElement('p', null, '与 AI 心理咨询师聊聊你的心事')
+          ),
+          React.createElement('div', { className: 'chat-container' },
+            React.createElement('div', { className: 'chat-messages' },
+              chatMessages.length === 0
+                ? React.createElement('div', { className: 'empty-state' },
+                    React.createElement('div', { className: 'empty-state-icon' }, '💭'),
+                    React.createElement('div', null, '开始与心理咨询师对话吧'),
+                    React.createElement('div', { style: { fontSize: '13px', marginTop: '8px' } },
+                      '我可以帮你解答心理方面的困惑哦~'
+                    )
+                  )
+                : chatMessages.map((msg, index) =>
+                    React.createElement('div', {
+                      key: index,
+                      className: `chat-message ${msg.role}`
+                    },
+                      React.createElement('div', { className: 'message-avatar' },
+                        msg.role === 'user' ? '我' : React.createElement(RobotOutlined)
+                      ),
+                      React.createElement('div', null,
+                        React.createElement('div', { className: 'message-content' }, msg.content),
+                        React.createElement('div', { className: 'message-time' }, msg.time)
+                      )
+                    )
+                  ),
+              sending && React.createElement('div', { className: 'chat-message assistant' },
+                React.createElement('div', { className: 'message-avatar' },
+                  React.createElement(RobotOutlined)
+                ),
+                React.createElement('div', null,
+                  renderTypingIndicator()
+                )
+              ),
+              React.createElement('div', { ref: messagesEndRef })
+            ),
+            
+            React.createElement('div', { className: 'chat-input-area' },
+              React.createElement(Input, {
+                placeholder: isOnline ? '输入你想聊的心理话题...' : '网络已断开',
+                value: inputValue,
+                onChange: (e) => setInputValue(e.target.value),
+                onKeyPress: handleKeyPress,
+                size: 'large',
+                disabled: !isOnline || sending,
+                suffix: React.createElement(Button, {
+                  type: 'primary',
+                  icon: React.createElement(SendOutlined),
+                  onClick: sendMessage,
+                  loading: sending,
+                  disabled: !inputValue.trim() || !isOnline
+                })
+              })
+            )
+          )
+        );
+      };
+      
+      const renderMobileTabs = () => {
+        return React.createElement('div', { className: 'tabs-container' },
+          React.createElement('div', { className: 'tabs-nav' },
+            React.createElement('button', {
+              className: `tab-button ${activeTab === 'analysis' ? 'active' : ''}`,
+              onClick: () => setActiveTab('analysis')
+            }, '📊 分析报告'),
+            React.createElement('button', {
+              className: `tab-button ${activeTab === 'chat' ? 'active' : ''}`,
+              onClick: () => setActiveTab('chat')
+            }, '💬 心理咨询')
+          )
+        );
+      };
+      
+      const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+      
+      if (pageLoading) {
+        return React.createElement('div', { className: 'page-loading' },
+          React.createElement(Spin, { size: 'large' }),
+          React.createElement('div', { className: 'loading-text' }, '正在加载页面...')
+        );
+      }
+      
+      return React.createElement('div', { className: 'app-container' },
+        React.createElement('div', { 
+          className: `network-status ${isOnline ? 'hidden' : 'offline'}` 
+        },
+          React.createElement(WarningOutlined), ' 网络连接已断开'
+        ),
+        
+        React.createElement(Button, {
+          className: 'back-button',
+          icon: React.createElement(ArrowLeftOutlined),
+          onClick: handleLogout
+        }, '退出登录'),
+        
+        React.createElement(Button, {
+          className: 'refresh-btn',
+          icon: React.createElement(ReloadOutlined, { 
+            className: refreshing ? 'spinning' : '' 
+          }),
+          onClick: handleRefresh,
+          disabled: !isOnline || refreshing,
+          title: '刷新分析数据'
+        }, refreshing ? '刷新中...' : '刷新'),
+        
+        React.createElement(React.Fragment, null,
+          isMobile && activeTab === 'analysis' ? renderAnalysisPanel() : renderAnalysisPanel(),
+          isMobile && activeTab === 'chat' ? renderChatPanel() : renderChatPanel()
+        ),
+        
+        renderMobileTabs()
+      );
+    }
+    
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(ChatAnalysisPage));
+  </script>
+</body>
+</html>

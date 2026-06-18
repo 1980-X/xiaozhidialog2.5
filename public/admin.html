@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理系统 - 青少年心理健康监护系统</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/vendor/react.production.min.js"></script>
+  <script src="/vendor/react-dom.production.min.js"></script>
+  <script src="/vendor/babel.min.js"></script>
+  <script src="/vendor/axios.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #111827;
+      --bg-card: #1a2332;
+      --bg-hover: #243044;
+      --accent-primary: #3b82f6;
+      --accent-secondary: #60a5fa;
+      --accent-success: #10b981;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-color: #2d3a4f;
+      --gradient-start: #3b82f6;
+      --gradient-end: #8b5cf6;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      flex: 1;
+    }
+
+    .nav-item {
+      margin-bottom: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+      color: var(--accent-secondary);
+      border-left: 3px solid var(--accent-primary);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: 260px;
+      padding: 32px;
+      background: var(--bg-primary);
+      min-height: 100vh;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+
+    .stat-card:hover::before {
+      opacity: 1;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .stat-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .stat-icon.blue { background: rgba(59, 130, 246, 0.15); color: var(--accent-secondary); }
+    .stat-icon.green { background: rgba(16, 185, 129, 0.15); color: var(--accent-success); }
+    .stat-icon.yellow { background: rgba(245, 158, 11, 0.15); color: var(--accent-warning); }
+    .stat-icon.purple { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 4px;
+    }
+
+    .stat-change {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-change.positive { color: var(--accent-success); }
+    .stat-change.negative { color: var(--accent-danger); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), 0 0 15px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-color);
+    }
+
+    .btn-success {
+      background: var(--accent-success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--accent-danger);
+      color: white;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--bg-secondary);
+    }
+
+    td {
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    tr:hover td {
+      background: var(--bg-hover);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--accent-success); }
+    .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--accent-warning); }
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: var(--accent-danger); }
+    .badge-info { background: rgba(59, 130, 246, 0.15); color: var(--accent-secondary); }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--bg-secondary);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 1200px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .info-value {
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .alert {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .alert-success { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .alert-warning { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .alert-danger { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .alert-info { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    .hidden { display: none; }
+
+    .chart-placeholder {
+      height: 200px;
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-hover));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .sync-status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.active { background: var(--accent-success); }
+    .status-dot.inactive { background: var(--text-muted); animation: none; }
+    .status-dot.warning { background: var(--accent-warning); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .footer {
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+      margin-top: 32px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 32px;
+      width: 400px;
+      max-width: 90%;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-full {
+      width: 100%;
+      justify-content: center;
+      padding: 12px 20px;
+    }
+
+    .login-error {
+      color: var(--accent-danger);
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useCallback } = React;
+
+    function App() {
+      const [isLoggedIn, setIsLoggedIn] = useState(false);
+      const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+      const [loginError, setLoginError] = useState('');
+      const [loginLoading, setLoginLoading] = useState(false);
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [systemStatus, setSystemStatus] = useState(null);
+      const [syncStatus, setSyncStatus] = useState(null);
+      const [dbStats, setDbStats] = useState(null);
+      const [agents, setAgents] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [syncing, setSyncing] = useState(false);
+      const [syncProgress, setSyncProgress] = useState(null);
+      const [backingUp, setBackingUp] = useState(false);
+      const [message, setMessage] = useState(null);
+      const [config, setConfig] = useState({
+        syncInterval: 60,
+        syncEnabled: true,
+        autoLoginOnStart: true,
+        autoSyncOnStart: true
+      });
+      const [savingConfig, setSavingConfig] = useState(false);
+      const [restarting, setRestarting] = useState(false);
+      const [stopping, setStopping] = useState(false);
+      const [backups, setBackups] = useState([]);
+      const [restoring, setRestoring] = useState(false);
+      const [clearingData, setClearingData] = useState(false);
+      const [accountsData, setAccountsData] = useState(null);
+      const [loginAllLoading, setLoginAllLoading] = useState(false);
+      const [accountLoading, setAccountLoading] = useState({});
+
+      useEffect(() => {
+        localStorage.removeItem('adminToken');
+        setIsLoggedIn(false);
+      }, []);
+
+      const setAuthHeader = (token) => {
+        if (token) {
+          axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        } else {
+          delete axios.defaults.headers.common['Authorization'];
+        }
+      };
+
+      const fetchData = useCallback(async () => {
+        try {
+          const [statusRes, syncRes, dbRes, agentsRes, configRes] = await Promise.all([
+            axios.get('/api/system/status'),
+            axios.get('/api/sync/status'),
+            axios.get('/api/database/stats'),
+            axios.get('/api/agents'),
+            axios.get('/api/config')
+          ]);
+          
+          setSystemStatus(statusRes.data);
+          setSyncStatus(syncRes.data);
+          setDbStats(dbRes.data);
+          setAgents(agentsRes.data);
+          if (configRes.data.success) {
+            setConfig(configRes.data.config);
+          }
+          setLoading(false);
+        } catch (error) {
+          console.error('获取数据失败:', error);
+          setLoading(false);
+        }
+      }, []);
+
+      const fetchAccountsData = useCallback(async () => {
+        try {
+          const res = await axios.get('/api/accounts/status');
+          if (res.data.success) {
+            setAccountsData(res.data);
+          }
+        } catch (error) {
+          console.error('获取账户数据失败:', error);
+        }
+      }, []);
+
+      useEffect(() => {
+        fetchData();
+        const interval = setInterval(fetchData, 30000);
+        return () => clearInterval(interval);
+      }, [fetchData]);
+
+      useEffect(() => {
+        fetchAccountsData();
+        const interval = setInterval(fetchAccountsData, 10000);
+        return () => clearInterval(interval);
+      }, [fetchAccountsData]);
+
+      const handleSync = async () => {
+        setSyncing(true);
+        setSyncProgress(null);
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/sync/trigger');
+          if (res.data.success) {
+            setMessage({ type: 'info', text: '同步任务已启动...' });
+            const pollProgress = async () => {
+              try {
+                const progressRes = await axios.get('/api/sync/progress');
+                if (progressRes.data.success) {
+                  const p = progressRes.data.progress;
+                  setSyncProgress(p);
+                  if (p.isSyncing) {
+                    setTimeout(pollProgress, 1500);
+                  } else {
+                    setSyncing(false);
+                    const latestSyncRes = await axios.get('/api/sync/status');
+                    if (latestSyncRes.data.success) {
+                      const latest = latestSyncRes.data.latestSync;
+                      if (latest && latest.status === 'success') {
+                        setMessage({ type: 'success', text: `同步完成：${latest.agentsCount || 0} 个智能体, ${latest.recordsCount || 0} 条消息` });
+                      } else if (latest) {
+                        setMessage({ type: 'warning', text: `同步失败：${latest.errorMessage || '未知错误'}` });
+                      }
+                    }
+                    fetchData();
+                  }
+                }
+              } catch (err) {
+                console.error('查询进度失败:', err);
+                setTimeout(pollProgress, 3000);
+              }
+            };
+            setTimeout(pollProgress, 1000);
+          } else {
+            setSyncing(false);
+            setMessage({ type: 'warning', text: res.data.error || '同步启动失败' });
+          }
+        } catch (error) {
+          console.error('同步请求失败:', error);
+          setSyncing(false);
+          setMessage({ type: 'danger', text: '同步请求失败: ' + (error.response?.data?.error || error.message) });
+        }
+      };
+
+      const handleBackup = async () => {
+        setBackingUp(true);
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/database/backup');
+          if (res.data.success) {
+            setMessage({ type: 'success', text: `备份成功: ${res.data.backup.filename}` });
+            fetchData();
+          } else {
+            setMessage({ type: 'danger', text: res.data.error || '备份失败' });
+          }
+        } catch (error) {
+          setMessage({ type: 'danger', text: '备份请求失败: ' + error.message });
+        }
+        setBackingUp(false);
+      };
+
+      const handleSaveConfig = async () => {
+        setSavingConfig(true);
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/config', config);
+          if (res.data.success) {
+            setMessage({ type: 'success', text: '配置保存成功，部分配置需要重启服务后生效' });
+            fetchData();
+          } else {
+            setMessage({ type: 'danger', text: res.data.error || '保存失败' });
+          }
+        } catch (error) {
+          setMessage({ type: 'danger', text: '保存配置失败: ' + error.message });
+        }
+        setSavingConfig(false);
+      };
+
+      const handleRestartService = async () => {
+        if (!confirm('确定要重启服务吗？这将中断当前所有连接。')) return;
+        
+        setRestarting(true);
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/service/restart');
+          if (res.data.success) {
+            setMessage({ type: 'success', text: '服务正在重启，请稍后刷新页面...' });
+            setTimeout(() => {
+              window.location.reload();
+            }, 5000);
+          } else {
+            setMessage({ type: 'danger', text: res.data.error || '重启失败' });
+          }
+        } catch (error) {
+          setMessage({ type: 'danger', text: '重启请求失败: ' + error.message });
+        }
+        setRestarting(false);
+      };
+
+      const handleStopService = async () => {
+        if (!confirm('确定要停止服务吗？停止后将无法访问系统，需手动重启。')) return;
+        
+        setStopping(true);
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/service/stop');
+          if (res.data.success) {
+            setMessage({ type: 'warning', text: '服务正在停止...' });
+          } else {
+            setMessage({ type: 'danger', text: res.data.error || '停止失败' });
+          }
+        } catch (error) {
+          setMessage({ type: 'warning', text: '服务已停止' });
+        }
+        setStopping(false);
+      };
+
+      const handleLogin = async (e) => {
+        e.preventDefault();
+        setLoginError('');
+        setLoginLoading(true);
+        try {
+          const res = await axios.post('/api/admin/login', loginForm);
+          if (res.data.success) {
+            setIsLoggedIn(true);
+            localStorage.setItem('adminToken', res.data.token);
+            setAuthHeader(res.data.token);
+            fetchData();
+          } else {
+            setLoginError(res.data.error || '登录失败');
+          }
+        } catch (error) {
+          setLoginError(error.response?.data?.error || '登录请求失败');
+        }
+        setLoginLoading(false);
+      };
+
+      const handleLogout = () => {
+        setIsLoggedIn(false);
+        localStorage.removeItem('adminToken');
+        setAuthHeader(null);
+        setLoginForm({ username: '', password: '' });
+      };
+
+      const handleRestoreBackup = async (backupFile) => {
+        if (!confirm(`确定要恢复备份 "${backupFile}" 吗？当前数据库将被覆盖。`)) return;
+        
+        setRestoring(true);
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/database/restore', { backupFile });
+          if (res.data.success) {
+            setMessage({ type: 'success', text: res.data.message });
+            fetchData();
+          } else {
+            setMessage({ type: 'danger', text: res.data.error || '恢复失败' });
+          }
+        } catch (error) {
+          setMessage({ type: 'danger', text: '恢复请求失败: ' + error.message });
+        }
+        setRestoring(false);
+      };
+
+      const handleClearData = async () => {
+        if (!confirm('确定要一键清除所有数据吗？此操作不可恢复！')) return;
+        if (!confirm('再次确认：清除后所有数据将无法恢复，确定继续？')) return;
+        
+        setClearingData(true);
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/database/clear-all-data');
+          if (res.data.success) {
+            setMessage({ type: 'success', text: res.data.message });
+            fetchData();
+          } else {
+            setMessage({ type: 'danger', text: res.data.error || '清除失败' });
+          }
+        } catch (error) {
+          setMessage({ type: 'danger', text: '清除请求失败: ' + error.message });
+        }
+        setClearingData(false);
+      };
+
+      const handleLoginAllAccounts = async () => {
+        setLoginAllLoading(true);
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/accounts/login-all-sync');
+          if (res.data.success) {
+            setMessage({ type: 'success', text: `批量登录完成：成功 ${res.data.successCount}/${res.data.total}` });
+          } else {
+            setMessage({ type: 'warning', text: `批量登录部分失败：成功 ${res.data.successCount}/${res.data.total}` });
+          }
+          fetchAccountsData();
+        } catch (error) {
+          setMessage({ type: 'danger', text: '批量登录失败: ' + error.message });
+        }
+        setLoginAllLoading(false);
+      };
+
+      const handleLoginAccount = async (username) => {
+        setAccountLoading(prev => ({ ...prev, [username]: 'login' }));
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/accounts/login', { username });
+          if (res.data.success) {
+            setMessage({ type: 'success', text: `账户 ${username} 登录成功` });
+          } else {
+            setMessage({ type: 'danger', text: `账户 ${username} 登录失败: ${res.data.error}` });
+          }
+          fetchAccountsData();
+        } catch (error) {
+          setMessage({ type: 'danger', text: `账户 ${username} 登录请求失败` });
+        }
+        setAccountLoading(prev => ({ ...prev, [username]: null }));
+      };
+
+      const handleLogoutAccount = async (username) => {
+        if (!confirm(`确定要登出账户 "${username}" 吗？`)) return;
+        setAccountLoading(prev => ({ ...prev, [username]: 'logout' }));
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/accounts/logout', { username });
+          if (res.data.success) {
+            setMessage({ type: 'success', text: `账户 ${username} 已登出` });
+          } else {
+            setMessage({ type: 'danger', text: `账户 ${username} 登出失败: ${res.data.error}` });
+          }
+          fetchAccountsData();
+        } catch (error) {
+          setMessage({ type: 'danger', text: `账户 ${username} 登出请求失败` });
+        }
+        setAccountLoading(prev => ({ ...prev, [username]: null }));
+      };
+
+      const handleReloginAccount = async (username) => {
+        setAccountLoading(prev => ({ ...prev, [username]: 'relogin' }));
+        setMessage(null);
+        try {
+          const res = await axios.post('/api/accounts/relogin', { username });
+          if (res.data.success) {
+            setMessage({ type: 'success', text: `账户 ${username} 重新登录成功` });
+          } else {
+            setMessage({ type: 'danger', text: `账户 ${username} 重新登录失败: ${res.data.error}` });
+          }
+          fetchAccountsData();
+        } catch (error) {
+          setMessage({ type: 'danger', text: `账户 ${username} 重新登录请求失败` });
+        }
+        setAccountLoading(prev => ({ ...prev, [username]: null }));
+      };
+
+      const getStatusBadge = (status) => {
+        switch (status) {
+          case 'logged_in': return <span className="badge badge-success">已登录</span>;
+          case 'logging_in': return <span className="badge badge-info">登录中...</span>;
+          case 'session_expired': return <span className="badge badge-warning">会话过期</span>;
+          case 'error': return <span className="badge badge-danger">登录错误</span>;
+          case 'logged_out': return <span className="badge badge-warning">未登录</span>;
+          case 'offline': return <span className="badge badge-warning">离线</span>;
+          default: return <span className="badge badge-warning">{status}</span>;
+        }
+      };
+
+      const loadBackups = async () => {
+        try {
+          const res = await axios.get('/api/database/backups');
+          if (res.data.success) {
+            setBackups(res.data.backups);
+          }
+        } catch (error) {
+          console.error('获取备份列表失败:', error);
+        }
+      };
+
+      const formatBytes = (bytes) => {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      };
+
+      const formatDuration = (seconds) => {
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = Math.floor(seconds % 60);
+        return `${h}h ${m}m ${s}s`;
+      };
+
+      if (!isLoggedIn) {
+        return (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <div className="modal-title" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                 <span>🔐 青少年心理健康监护系统</span>
+                 <span style={{ fontSize: '18px', color: 'var(--text-muted)', marginTop: '8px' }}>后台管理登录</span>
+               </div>
+              <form onSubmit={handleLogin}>
+                <div className="form-group">
+                  <label className="form-label">用户名</label>
+                  <input 
+                    type="text" 
+                    className="form-input"
+                    value={loginForm.username}
+                    onChange={(e) => setLoginForm({...loginForm, username: e.target.value})}
+                    placeholder="请输入用户名"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">密码</label>
+                  <input 
+                    type="password" 
+                    className="form-input"
+                    value={loginForm.password}
+                    onChange={(e) => setLoginForm({...loginForm, password: e.target.value})}
+                    placeholder="请输入密码"
+                    required
+                  />
+                </div>
+                <button className="btn btn-primary btn-full" type="submit" disabled={loginLoading}>
+                  {loginLoading ? <><span className="loading-spinner"></span> 登录中...</> : '登录'}
+                </button>
+                {loginError && <div className="login-error">❌ {loginError}</div>}
+              </form>
+            </div>
+          </div>
+        );
+      }
+
+      if (loading) {
+        return (
+          <div className="app-container">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100%' }}>
+              <div className="loading-spinner" style={{ width: 40, height: 40 }}></div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="app-container">
+          <aside className="sidebar">
+            <div className="sidebar-header">
+              <div className="logo">
+                <div className="logo-icon">🧠</div>
+                <div>
+                  <span>青少年心理健康监护系统</span>
+                  <div className="subtitle">-后台管理</div>
+                </div>
+              </div>
+            </div>
+            <ul className="nav-menu">
+              <li className="nav-item">
+                <a className={`nav-link ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => setActiveTab('dashboard')}>
+                  <span className="nav-icon">📊</span>
+                  仪表盘
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${activeTab === 'accounts' ? 'active' : ''}`} onClick={() => setActiveTab('accounts')}>
+                  <span className="nav-icon">👥</span>
+                  账户管理
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${activeTab === 'sync' ? 'active' : ''}`} onClick={() => setActiveTab('sync')}>
+                  <span className="nav-icon">🔄</span>
+                  同步管理
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${activeTab === 'database' ? 'active' : ''}`} onClick={() => setActiveTab('database')}>
+                  <span className="nav-icon">🗄️</span>
+                  数据库管理
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${activeTab === 'agents' ? 'active' : ''}`} onClick={() => setActiveTab('agents')}>
+                  <span className="nav-icon">🤖</span>
+                  智能体管理
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${activeTab === 'logs' ? 'active' : ''}`} onClick={() => setActiveTab('logs')}>
+                  <span className="nav-icon">📋</span>
+                  系统日志
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${activeTab === 'config' ? 'active' : ''}`} onClick={() => setActiveTab('config')}>
+                  <span className="nav-icon">⚙️</span>
+                  系统配置
+                </a>
+              </li>
+            </ul>
+            <div style={{ marginTop: 'auto', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
+              <a className="nav-link" onClick={handleLogout} style={{ color: 'var(--accent-danger)' }}>
+                <span className="nav-icon">🚪</span>
+                退出登录
+              </a>
+            </div>
+            <div className="footer">
+              青少年心理健康监护系统 v2.5
+            </div>
+          </aside>
+
+          <main className="main-content">
+            {message && (
+              <div className={`alert alert-${message.type}`}>
+                {message.type === 'success' ? '✅' : '⚠️'} {message.text}
+              </div>
+            )}
+
+            {activeTab === 'dashboard' && (
+              <div>
+                <div className="page-header">
+                  <h1 className="page-title">系统仪表盘</h1>
+                  <p className="page-subtitle">实时监控系统运行状态</p>
+                </div>
+
+                <div className="stats-grid">
+                  <div className="stat-card">
+                    <div className="stat-header">
+                      <span className="stat-title">系统运行时间</span>
+                      <div className="stat-icon blue">⏱️</div>
+                    </div>
+                    <div className="stat-value">{systemStatus ? formatDuration(systemStatus.uptime.seconds) : '--'}</div>
+                    <div className="stat-change">内存使用: {systemStatus ? `${systemStatus.memory.heapUsed} MB` : '--'}</div>
+                  </div>
+
+                  <div className="stat-card">
+                    <div className="stat-header">
+                      <span className="stat-title">智能体数量</span>
+                      <div className="stat-icon green">🤖</div>
+                    </div>
+                    <div className="stat-value">{dbStats?.database?.tables?.agents || 0}</div>
+                    <div className="stat-change">活跃智能体</div>
+                  </div>
+
+                  <div className="stat-card">
+                    <div className="stat-header">
+                      <span className="stat-title">聊天记录</span>
+                      <div className="stat-icon purple">💬</div>
+                    </div>
+                    <div className="stat-value">{dbStats?.database?.tables?.chat_records || 0}</div>
+                    <div className="stat-change">总消息数</div>
+                  </div>
+
+                  <div className="stat-card">
+                    <div className="stat-header">
+                      <span className="stat-title">已登录账户</span>
+                      <div className="stat-icon yellow">�</div>
+                    </div>
+                    <div className="stat-value">{accountsData?.summary?.loggedIn || 0}/{accountsData?.summary?.total || 0}</div>
+                    <div className="stat-change">在线账户数</div>
+                  </div>
+                </div>
+
+                <div className="grid-2">
+                  <div className="card">
+                    <div className="card-header">
+                      <h3 className="card-title">系统状态</h3>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">平台登录状态</span>
+                      <span className="info-value">
+                        <span className={`badge ${systemStatus?.session?.logged ? 'badge-success' : 'badge-danger'}`}>
+                          {systemStatus?.session?.logged ? '已登录' : '未登录'}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">登录用户</span>
+                      <span className="info-value">{systemStatus?.session?.username || '--'}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">多账户在线</span>
+                      <span className="info-value">
+                        <span className={`badge ${accountsData?.summary?.loggedIn > 0 ? 'badge-success' : 'badge-danger'}`}>
+                          {accountsData?.summary?.loggedIn || 0} / {accountsData?.summary?.total || 0}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">定时同步</span>
+                      <span className="info-value">
+                        <span className={`badge ${systemStatus?.config?.syncEnabled ? 'badge-success' : 'badge-warning'}`}>
+                          {systemStatus?.config?.syncEnabled ? '已启用' : '已禁用'}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">同步间隔</span>
+                      <span className="info-value">{systemStatus?.config?.syncInterval || 60} 分钟</span>
+                    </div>
+                  </div>
+
+                  <div className="card">
+                    <div className="card-header">
+                      <h3 className="card-title">数据库状态</h3>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">数据库大小</span>
+                      <span className="info-value">{formatBytes(dbStats?.database?.fileSize || 0)}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">数据库版本</span>
+                      <span className="info-value">{dbStats?.database?.version || '--'}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">完整性检查</span>
+                      <span className="info-value">
+                        <span className={`badge ${dbStats?.database?.integrity === 'ok' ? 'badge-success' : 'badge-danger'}`}>
+                          {dbStats?.database?.integrity === 'ok' ? '正常' : '异常'}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">总同步次数</span>
+                      <span className="info-value">{dbStats?.sync?.totalSyncs || 0} 次</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'accounts' && (
+              <div>
+                <div className="page-header">
+                  <h1 className="page-title">账户管理</h1>
+                  <p className="page-subtitle">管理小智平台多账户登录，监控账户状态</p>
+                </div>
+
+                <div className="stats-grid">
+                  <div className="stat-card">
+                    <div className="stat-header">
+                      <span className="stat-title">总账户数</span>
+                      <div className="stat-icon blue">👥</div>
+                    </div>
+                    <div className="stat-value">{accountsData?.summary?.total || 0}</div>
+                    <div className="stat-change">已配置账户</div>
+                  </div>
+
+                  <div className="stat-card">
+                    <div className="stat-header">
+                      <span className="stat-title">已登录</span>
+                      <div className="stat-icon green">✅</div>
+                    </div>
+                    <div className="stat-value">{accountsData?.summary?.loggedIn || 0}</div>
+                    <div className="stat-change">在线账户</div>
+                  </div>
+
+                  <div className="stat-card">
+                    <div className="stat-header">
+                      <span className="stat-title">会话过期</span>
+                      <div className="stat-icon yellow">⏰</div>
+                    </div>
+                    <div className="stat-value">{accountsData?.summary?.expired || 0}</div>
+                    <div className="stat-change">需要重新登录</div>
+                  </div>
+
+                  <div className="stat-card">
+                    <div className="stat-header">
+                      <span className="stat-title">登录错误</span>
+                      <div className="stat-icon purple">❌</div>
+                    </div>
+                    <div className="stat-value">{accountsData?.summary?.error || 0}</div>
+                    <div className="stat-change">登录失败账户</div>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">批量操作</h3>
+                  </div>
+                  <div className="action-buttons">
+                    <button className="btn btn-primary" onClick={handleLoginAllAccounts} disabled={loginAllLoading}>
+                      {loginAllLoading ? <><span className="loading-spinner"></span> 批量登录中...</> : '🚀 一键登录所有账户'}
+                    </button>
+                    <button className="btn btn-secondary" onClick={fetchAccountsData}>
+                      🔄 刷新状态
+                    </button>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">账户列表 ({accountsData?.accounts?.length || 0} 个)</h3>
+                  </div>
+                  <div className="table-container">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>用户名</th>
+                          <th>状态</th>
+                          <th>会话有效期</th>
+                          <th>最近登录</th>
+                          <th>错误信息</th>
+                          <th>操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {accountsData?.accounts?.length > 0 ? accountsData.accounts.map((account) => (
+                          <tr key={account.username}>
+                            <td style={{ fontWeight: 600 }}>{account.username}</td>
+                            <td>{getStatusBadge(account.status)}</td>
+                            <td style={{ fontSize: '13px' }}>
+                              {account.sessionExpiresFormatted || '--'}
+                            </td>
+                            <td style={{ fontSize: '13px' }}>
+                              {account.lastLoginTime ? new Date(account.lastLoginTime).toLocaleString() : '--'}
+                            </td>
+                            <td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '13px', color: 'var(--accent-danger)' }}>
+                              {account.lastError || '--'}
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                {account.status !== 'logged_in' && account.status !== 'logging_in' && (
+                                  <button
+                                    className="btn btn-primary"
+                                    style={{ padding: '6px 12px', fontSize: '12px' }}
+                                    onClick={() => handleLoginAccount(account.username)}
+                                    disabled={accountLoading[account.username] === 'login' || account.isLoggingIn}
+                                  >
+                                    {accountLoading[account.username] === 'login' || account.isLoggingIn ? (
+                                      <><span className="loading-spinner"></span> 登录中</>
+                                    ) : '🔑 登录'}
+                                  </button>
+                                )}
+                                {account.status === 'logged_in' && (
+                                  <button
+                                    className="btn btn-danger"
+                                    style={{ padding: '6px 12px', fontSize: '12px' }}
+                                    onClick={() => handleLogoutAccount(account.username)}
+                                    disabled={accountLoading[account.username] === 'logout'}
+                                  >
+                                    {accountLoading[account.username] === 'logout' ? (
+                                      <><span className="loading-spinner"></span> 登出中</>
+                                    ) : '🚪 登出'}
+                                  </button>
+                                )}
+                                {(account.status === 'session_expired' || account.status === 'error') && (
+                                  <button
+                                    className="btn btn-success"
+                                    style={{ padding: '6px 12px', fontSize: '12px' }}
+                                    onClick={() => handleReloginAccount(account.username)}
+                                    disabled={accountLoading[account.username] === 'relogin'}
+                                  >
+                                    {accountLoading[account.username] === 'relogin' ? (
+                                      <><span className="loading-spinner"></span> 重登中</>
+                                    ) : '🔄 重新登录'}
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        )) : (
+                          <tr>
+                            <td colSpan="6" style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
+                              暂无账户数据，请在 .env 文件中配置 XIAOZHI_ACCOUNTS
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">使用说明</h3>
+                  </div>
+                  <div style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '1.8' }}>
+                    <p><strong>多账户配置方法：</strong>在项目根目录的 <code style={{ background: 'var(--bg-secondary)', padding: '2px 6px', borderRadius: '4px' }}>.env</code> 文件中添加以下配置：</p>
+                    <pre style={{ background: 'var(--bg-secondary)', padding: '16px', borderRadius: '8px', marginTop: '12px', overflow: 'auto', fontSize: '13px' }}>
+{`XIAOZHI_ACCOUNTS=[{"username":"用户名1","password":"密码1"},{"username":"用户名2","password":"密码2"}]`}
+                    </pre>
+                    <ul style={{ marginLeft: '20px', marginTop: '12px' }}>
+                      <li>🚀 <strong>一键登录所有账户</strong>：批量登录所有配置的账户</li>
+                      <li>🔑 <strong>单账户登录</strong>：对指定账户执行登录操作</li>
+                      <li>🔄 <strong>重新登录</strong>：当账户会话过期或登录出错时，先登出再重新登录</li>
+                      <li>🚪 <strong>登出</strong>：清除指定账户的会话信息</li>
+                      <li>⏰ 账户状态每 10 秒自动刷新</li>
+                      <li>当某个账户登录失败或会话过期时，可随时点击"重新登录"按钮恢复</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'sync' && (
+              <div>
+                <div className="page-header">
+                  <h1 className="page-title">同步管理</h1>
+                  <p className="page-subtitle">管理数据同步任务</p>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">同步控制</h3>
+                  </div>
+                  <div className="action-buttons">
+                    <button className="btn btn-primary" onClick={handleSync} disabled={syncing || syncStatus?.isRunning}>
+                      {syncing ? <><span className="loading-spinner"></span> 同步中...</> : '🔄 手动同步'}
+                    </button>
+                  </div>
+                  {syncProgress && syncProgress.isSyncing && (
+                    <div style={{ marginTop: '16px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                          {syncProgress.currentAgent 
+                            ? `正在同步: ${syncProgress.currentAgent}` 
+                            : '准备中...'}
+                        </span>
+                        <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>
+                          {syncProgress.completed + syncProgress.failed} / {syncProgress.total} ({syncProgress.percent}%)
+                        </span>
+                      </div>
+                      <div style={{ 
+                        width: '100%', 
+                        height: '8px', 
+                        backgroundColor: 'var(--bg-secondary)', 
+                        borderRadius: '4px',
+                        overflow: 'hidden'
+                      }}>
+                        <div style={{ 
+                          width: `${syncProgress.percent}%`, 
+                          height: '100%', 
+                          backgroundColor: syncProgress.failed > 0 ? 'var(--warning-color, #f59e0b)' : 'var(--primary-color, #4f46e5)',
+                          borderRadius: '4px',
+                          transition: 'width 0.5s ease'
+                        }}></div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '16px', marginTop: '8px', fontSize: '12px', color: 'var(--text-muted)' }}>
+                        <span>✅ 完成: {syncProgress.completed}</span>
+                        <span>❌ 失败: {syncProgress.failed}</span>
+                        <span>⏳ 剩余: {syncProgress.total - syncProgress.completed - syncProgress.failed}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">同步状态</h3>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">当前状态</span>
+                    <span className="info-value">
+                      <span className={`badge ${syncStatus?.isRunning ? 'badge-warning' : 'badge-success'}`}>
+                        {syncStatus?.isRunning ? '同步中' : '空闲'}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">最近同步</span>
+                    <span className="info-value">
+                      {syncStatus?.latestSync?.completedAt 
+                        ? new Date(syncStatus.latestSync.completedAt).toLocaleString() 
+                        : '从未同步'}
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">同步结果</span>
+                    <span className="info-value">
+                      <span className={`badge ${syncStatus?.latestSync?.status === 'success' ? 'badge-success' : 'badge-danger'}`}>
+                        {syncStatus?.latestSync?.status === 'success' ? '成功' : '失败'}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">同步智能体数</span>
+                    <span className="info-value">{syncStatus?.latestSync?.agentsCount || 0} 个</span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">聊天记录总数</span>
+                    <span className="info-value">{syncStatus?.latestSync?.recordsCount || 0} 条</span>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">同步历史</h3>
+                  </div>
+                  <div className="table-container">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>时间</th>
+                          <th>类型</th>
+                          <th>状态</th>
+                          <th>智能体数</th>
+                          <th>处理记录数</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {syncStatus?.recentLogs?.slice(0, 20).map((log) => (
+                          <tr key={log.id}>
+                            <td>{log.completedAt ? new Date(log.completedAt).toLocaleString() : (log.startedAt ? new Date(log.startedAt).toLocaleString() : '--')}</td>
+                            <td>{log.syncType === 'full_sync' ? '全量同步' : log.syncType === 'manual_sync' ? '手动同步' : log.syncType === 'single_agent_sync' ? '单智能体同步' : log.syncType}</td>
+                            <td>
+                              {log.status === 'success' && <span className="badge badge-success">成功</span>}
+                              {log.status === 'failed' && <span className="badge badge-danger">失败</span>}
+                              {log.status === 'running' && <span className="badge badge-warning">运行中</span>}
+                            </td>
+                            <td>{log.agentsCount != null ? log.agentsCount : '--'}</td>
+                            <td>{log.recordsCount != null ? log.recordsCount : '--'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'database' && (
+              <div>
+                <div className="page-header">
+                  <h1 className="page-title">数据库管理</h1>
+                  <p className="page-subtitle">管理数据库备份、恢复与数据清除</p>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">数据库操作</h3>
+                  </div>
+                  <div className="action-buttons">
+                    <button className="btn btn-success" onClick={handleBackup} disabled={backingUp}>
+                      {backingUp ? <><span className="loading-spinner"></span> 备份中...</> : '💾 创建备份'}
+                    </button>
+                    <button className="btn btn-secondary" onClick={loadBackups} disabled={restoring}>
+                      📋 刷新备份列表
+                    </button>
+                    <button className="btn btn-danger" onClick={handleClearData} disabled={clearingData}>
+                      {clearingData ? <><span className="loading-spinner"></span> 清除中...</> : '🗑️ 一键清除所有数据'}
+                    </button>
+                  </div>
+                </div>
+
+                {backups.length > 0 && (
+                  <div className="card">
+                    <div className="card-header">
+                      <h3 className="card-title">备份列表 ({backups.length} 个)</h3>
+                    </div>
+                    <div className="table-container">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>备份文件</th>
+                            <th>大小</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {backups.map((backup, index) => (
+                            <tr key={index}>
+                              <td>{backup.filename}</td>
+                              <td>{formatBytes(backup.size)}</td>
+                              <td>{new Date(backup.created).toLocaleString()}</td>
+                              <td>
+                                <button 
+                                  className="btn btn-primary" 
+                                  onClick={() => handleRestoreBackup(backup.filename)}
+                                  disabled={restoring}
+                                >
+                                  {restoring ? <><span className="loading-spinner"></span> 恢复中...</> : '🔄 恢复'}
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid-2">
+                  <div className="card">
+                    <div className="card-header">
+                      <h3 className="card-title">数据库信息</h3>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">数据库路径</span>
+                      <span className="info-value">{dbStats?.database?.path || '--'}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">文件大小</span>
+                      <span className="info-value">{formatBytes(dbStats?.database?.fileSize || 0)}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">数据库版本</span>
+                      <span className="info-value">{dbStats?.database?.version || '--'}</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">完整性</span>
+                      <span className="info-value">
+                        <span className={`badge ${dbStats?.database?.integrity === 'ok' ? 'badge-success' : 'badge-danger'}`}>
+                          {dbStats?.database?.integrity === 'ok' ? '正常' : '异常'}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="card">
+                    <div className="card-header">
+                      <h3 className="card-title">数据表统计</h3>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">智能体 (agents)</span>
+                      <span className="info-value">{dbStats?.database?.tables?.agents || 0} 条</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">聊天主题 (chat_topics)</span>
+                      <span className="info-value">{dbStats?.database?.tables?.chat_topics || 0} 条</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">聊天记录 (chat_records)</span>
+                      <span className="info-value">{dbStats?.database?.tables?.chat_records || 0} 条</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">分析结果 (analysis_results)</span>
+                      <span className="info-value">{dbStats?.database?.tables?.analysis_results || 0} 条</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">同步日志 (sync_logs)</span>
+                      <span className="info-value">{dbStats?.database?.tables?.sync_logs || 0} 条</span>
+                    </div>
+                    <div className="info-row">
+                      <span className="info-label">会话记录 (sessions)</span>
+                      <span className="info-value">{dbStats?.database?.tables?.sessions || 0} 条</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'agents' && (
+              <div>
+                <div className="page-header">
+                  <h1 className="page-title">智能体管理</h1>
+                  <p className="page-subtitle">查看和管理智能体信息</p>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">智能体列表 ({agents.length} 个)</h3>
+                  </div>
+                  <div className="table-container">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>名称</th>
+                          <th>描述</th>
+                          <th>头像</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {agents && agents.length > 0 ? agents.map((agent, index) => (
+                          <tr key={index}>
+                            <td>{agent.id}</td>
+                            <td>{agent.name}</td>
+                            <td>{agent.description || '--'}</td>
+                            <td>{agent.avatar_url ? '✓' : '--'}</td>
+                          </tr>
+                        )) : (
+                          <tr>
+                            <td colSpan="4" style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
+                              暂无智能体数据
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'logs' && (
+              <div>
+                <div className="page-header">
+                  <h1 className="page-title">系统日志</h1>
+                  <p className="page-subtitle">查看系统运行日志</p>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">最近同步日志 (最近20条)</h3>
+                  </div>
+                  <div className="table-container">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>时间</th>
+                          <th>类型</th>
+                          <th>状态</th>
+                          <th>智能体数</th>
+                          <th>记录数</th>
+                          <th>耗时</th>
+                          <th>错误信息</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {syncStatus?.recentLogs?.length > 0 ? syncStatus.recentLogs.map((log, index) => {
+                          const duration = log.startedAt && log.completedAt 
+                            ? Math.round((new Date(log.completedAt) - new Date(log.startedAt)) / 1000) + '秒'
+                            : log.status === 'running' ? '运行中...' : '--';
+                          return (
+                            <tr key={index}>
+                              <td>{log.startedAt ? new Date(log.startedAt).toLocaleString() : '--'}</td>
+                              <td>{log.syncType}</td>
+                              <td>
+                                {log.status === 'success' && <span className="badge badge-success">成功</span>}
+                                {log.status === 'failed' && <span className="badge badge-danger">失败</span>}
+                                {log.status === 'running' && <span className="badge badge-warning">运行中</span>}
+                              </td>
+                              <td>{log.agentsCount || '--'}</td>
+                              <td>{log.recordsCount || '--'}</td>
+                              <td>{duration}</td>
+                              <td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {log.errorMessage || '--'}
+                              </td>
+                            </tr>
+                          );
+                        }) : (
+                          <tr>
+                            <td colSpan="7" style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
+                              暂无同步日志
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'config' && (
+              <div>
+                <div className="page-header">
+                  <h1 className="page-title">系统配置</h1>
+                  <p className="page-subtitle">配置数据同步和系统启动参数</p>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">数据同步配置</h3>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">同步间隔（分钟）</span>
+                    <span className="info-value">
+                      <input 
+                        type="number" 
+                        min="1" 
+                        max="1440"
+                        value={config.syncInterval} 
+                        onChange={(e) => setConfig({...config, syncInterval: parseInt(e.target.value) || 60})}
+                        style={{ 
+                          width: '100px', 
+                          padding: '8px 12px', 
+                          background: 'var(--bg-secondary)', 
+                          border: '1px solid var(--border-color)', 
+                          borderRadius: '6px', 
+                          color: 'var(--text-primary)',
+                          fontSize: '14px'
+                        }}
+                      />
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">启用定时同步</span>
+                    <span className="info-value">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                        <input 
+                          type="checkbox" 
+                          checked={config.syncEnabled} 
+                          onChange={(e) => setConfig({...config, syncEnabled: e.target.checked})}
+                          style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                        />
+                        <span style={{ color: config.syncEnabled ? 'var(--accent-success)' : 'var(--text-muted)' }}>
+                          {config.syncEnabled ? '已启用' : '已禁用'}
+                        </span>
+                      </label>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">启动配置</h3>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">启动时自动登录</span>
+                    <span className="info-value">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                        <input 
+                          type="checkbox" 
+                          checked={config.autoLoginOnStart} 
+                          onChange={(e) => setConfig({...config, autoLoginOnStart: e.target.checked})}
+                          style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                        />
+                        <span style={{ color: config.autoLoginOnStart ? 'var(--accent-success)' : 'var(--text-muted)' }}>
+                          {config.autoLoginOnStart ? '已启用' : '已禁用'}
+                        </span>
+                      </label>
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">启动时自动同步</span>
+                    <span className="info-value">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                        <input 
+                          type="checkbox" 
+                          checked={config.autoSyncOnStart} 
+                          onChange={(e) => setConfig({...config, autoSyncOnStart: e.target.checked})}
+                          style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                        />
+                        <span style={{ color: config.autoSyncOnStart ? 'var(--accent-success)' : 'var(--text-muted)' }}>
+                          {config.autoSyncOnStart ? '已启用' : '已禁用'}
+                        </span>
+                      </label>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">操作</h3>
+                  </div>
+                  <div className="action-buttons">
+                    <button className="btn btn-primary" onClick={handleSaveConfig} disabled={savingConfig}>
+                      {savingConfig ? <><span className="loading-spinner"></span> 保存中...</> : '💾 保存配置'}
+                    </button>
+                  </div>
+                  <div style={{ marginTop: '16px', color: 'var(--text-muted)', fontSize: '13px' }}>
+                    <p>⚠️ 注意事项：</p>
+                    <ul style={{ marginLeft: '20px', marginTop: '8px' }}>
+                      <li>同步间隔修改后立即生效</li>
+                      <li>启动配置修改后需要重启服务才能生效</li>
+                      <li>配置会保存到 .env 文件中</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">服务控制</h3>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">服务状态</span>
+                    <span className="info-value">
+                      <span className={`badge ${systemStatus?.session?.logged ? 'badge-success' : 'badge-warning'}`}>
+                        运行中
+                      </span>
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">运行时间</span>
+                    <span className="info-value">{systemStatus ? formatDuration(systemStatus.uptime.seconds) : '--'}</span>
+                  </div>
+                  <div className="action-buttons" style={{ marginTop: '16px' }}>
+                    <button className="btn btn-success" onClick={handleRestartService} disabled={restarting}>
+                      {restarting ? <><span className="loading-spinner"></span> 重启中...</> : '🔄 重启服务'}
+                    </button>
+                    <button className="btn btn-danger" onClick={handleStopService} disabled={stopping}>
+                      {stopping ? <><span className="loading-spinner"></span> 停止中...</> : '⏹️ 停止服务'}
+                    </button>
+                  </div>
+                  <div style={{ marginTop: '16px', color: 'var(--text-muted)', fontSize: '13px' }}>
+                    <p>⚠️ 注意事项：</p>
+                    <ul style={{ marginLeft: '20px', marginTop: '8px' }}>
+                      <li>重启服务会中断当前所有连接</li>
+                      <li>停止服务后将无法访问系统，需手动重启</li>
+                      <li>建议在维护期间进行服务操作</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

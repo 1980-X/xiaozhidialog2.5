@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": ".cursor/hooks/session-context.sh"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/guard-docker.sh",
+        "matcher": "docker",
+        "failClosed": true
+      },
+      {
+        "command": ".cursor/hooks/guard-host-install.sh",
+        "matcher": "npm |pnpm |yarn |node |pm2 ",
+        "failClosed": true
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": ".cursor/hooks/post-edit.sh",
+        "matcher": "docker-compose"
+      }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/stop-verify-reminder.sh",
+        "loop_limit": 1
+      }
+    ]
+  }
+}

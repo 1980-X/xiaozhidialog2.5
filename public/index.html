@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>青少年心理健康监护系统 - 登录</title>
+  
+  <script src="/vendor/react.production.min.js"></script>
+  <script src="/vendor/react-dom.production.min.js"></script>
+  <script src="/vendor/antd-icons.umd.js"></script>
+  <script src="/vendor/dayjs.min.js"></script>
+  <script src="/vendor/antd.min.js"></script>
+  <script src="/vendor/axios.min.js"></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .login-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+    }
+    
+    .login-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    
+    .login-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 32px 24px;
+      text-align: center;
+      color: white;
+    }
+    
+    .login-header h1 {
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .login-header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    
+    .system-status {
+      background: #f6ffed;
+      border-bottom: 1px solid #b7eb8f;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .system-status.warning {
+      background: #fffbe6;
+      border-bottom-color: #ffe58f;
+    }
+    
+    .system-status.error {
+      background: #fff2f0;
+      border-bottom-color: #ffccc7;
+    }
+    
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #52c41a;
+    }
+    
+    .status-item.warning {
+      color: #faad14;
+    }
+    
+    .status-item.error {
+      color: #ff4d4f;
+    }
+    
+    .login-body {
+      padding: 24px;
+    }
+    
+    .login-footer {
+      text-align: center;
+      padding: 16px;
+      background: #f5f5f5;
+      color: #666;
+      font-size: 12px;
+    }
+    
+    .agent-list {
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+    }
+    
+    .agent-item {
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .agent-item:last-child {
+      border-bottom: none;
+    }
+    
+    .agent-item:hover {
+      background: #f5f5f5;
+    }
+    
+    .agent-item.selected {
+      background: #e6f4ff;
+      border-left: 3px solid #1890ff;
+    }
+    
+    .agent-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    .agent-info {
+      flex: 1;
+    }
+    
+    .agent-name {
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 2px;
+    }
+    
+    .agent-desc {
+      font-size: 12px;
+      color: #999;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .password-hint {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+    
+    .page-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      flex-direction: column;
+      gap: 16px;
+      color: white;
+    }
+    
+    .page-loading .loading-text {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+    
+    .network-status {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      z-index: 9999;
+      transition: all 0.3s;
+    }
+    
+    .network-status.offline {
+      background: #ff4d4f;
+      color: white;
+    }
+    
+    .network-status.hidden {
+      transform: translateY(-100%);
+    }
+    
+    .empty-agents {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+    
+    .sync-time {
+      font-size: 12px;
+      color: #8c8c8c;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script>
+    const { Button, Input, Form, message, Spin, Alert, Tag, Empty } = antd;
+    const { UserOutlined, LockOutlined, CheckCircleOutlined, WarningOutlined, SyncOutlined, RobotOutlined } = icons;
+    
+    function LoginPage() {
+      const [pageLoading, setPageLoading] = React.useState(true);
+      const [loading, setLoading] = React.useState(false);
+      const [agents, setAgents] = React.useState([]);
+      const [selectedAgent, setSelectedAgent] = React.useState(null);
+      const [systemStatus, setSystemStatus] = React.useState(null);
+      const [isOnline, setIsOnline] = React.useState(navigator.onLine);
+      const [form] = Form.useForm();
+      
+      React.useEffect(() => {
+        const handleOnline = () => {
+          setIsOnline(true);
+          message.success('网络连接已恢复');
+          loadInitialData();
+        };
+        
+        const handleOffline = () => {
+          setIsOnline(false);
+          message.error('网络连接已断开');
+        };
+        
+        window.addEventListener('online', handleOnline);
+        window.addEventListener('offline', handleOffline);
+        
+        loadInitialData();
+        
+        return () => {
+          window.removeEventListener('online', handleOnline);
+          window.removeEventListener('offline', handleOffline);
+        };
+      }, []);
+      
+      const loadInitialData = async () => {
+        try {
+          const [agentsRes, statusRes] = await Promise.all([
+            axios.get('/api/agents', { timeout: 10000 }),
+            axios.get('/api/system/status', { timeout: 10000 })
+          ]);
+          
+          setAgents(agentsRes.data || []);
+          setSystemStatus(statusRes.data);
+          
+          if (agentsRes.data && agentsRes.data.length > 0) {
+            setSelectedAgent(agentsRes.data[0]);
+            form.setFieldsValue({ agentName: agentsRes.data[0].name });
+          }
+          
+          setPageLoading(false);
+        } catch (error) {
+          console.error('加载数据失败:', error);
+          message.error('加载数据失败，请刷新页面重试');
+          setPageLoading(false);
+        }
+      };
+      
+      const handleAgentSelect = (agent) => {
+        setSelectedAgent(agent);
+        form.setFieldsValue({ agentName: agent.name });
+      };
+      
+      const onFinish = async (values) => {
+        if (!navigator.onLine) {
+          message.error('网络已断开，请检查网络连接');
+          return;
+        }
+        
+        if (!selectedAgent) {
+          message.error('请选择一个智能体');
+          return;
+        }
+        
+        setLoading(true);
+        
+        try {
+          const response = await axios.post('/api/agent/login', {
+            agentName: values.agentName,
+            password: values.password
+          }, {
+            timeout: 15000
+          });
+          
+          if (response.data.success) {
+            message.success('登录成功！正在跳转...');
+            sessionStorage.setItem('agentName', values.agentName);
+            sessionStorage.setItem('isLoggedIn', 'true');
+            sessionStorage.setItem('loginTime', new Date().toISOString());
+            
+            setTimeout(() => {
+              window.location.href = '/chat.html';
+            }, 1000);
+          } else {
+            const errorMsg = response.data.error || '登录失败';
+            message.error(errorMsg);
+          }
+        } catch (error) {
+          console.error('登录失败:', error);
+          
+          let errorMsg = '登录失败，请重试';
+          
+          if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+            errorMsg = '请求超时，请检查网络连接';
+          } else if (error.response) {
+            errorMsg = error.response.data?.error || '登录失败';
+          } else if (!navigator.onLine) {
+            errorMsg = '网络已断开，请检查网络连接';
+          }
+          
+          message.error(errorMsg);
+        } finally {
+          setLoading(false);
+        }
+      };
+      
+      const formatSyncTime = (timeStr) => {
+        if (!timeStr) return '从未同步';
+        const date = new Date(timeStr);
+        const now = new Date();
+        const diff = now - date;
+        const minutes = Math.floor(diff / 60000);
+        const hours = Math.floor(diff / 3600000);
+        const days = Math.floor(diff / 86400000);
+        
+        if (minutes < 1) return '刚刚';
+        if (minutes < 60) return `${minutes} 分钟前`;
+        if (hours < 24) return `${hours} 小时前`;
+        return `${days} 天前`;
+      };
+      
+      if (pageLoading) {
+        return React.createElement('div', { className: 'page-loading' },
+          React.createElement(Spin, { size: 'large' }),
+          React.createElement('div', { className: 'loading-text' }, '正在加载系统...')
+        );
+      }
+      
+      const sessionStatus = systemStatus?.session || { logged: false, username: '未登录' };
+      const configInfo = systemStatus?.config || {};
+      
+      const statusClass = sessionStatus.logged ? '' : 'warning';
+      const sessionStatusClass = sessionStatus.logged ? '' : 'warning';
+      
+      return React.createElement('div', { className: 'login-container' },
+        React.createElement('div', { 
+          className: `network-status ${isOnline ? 'hidden' : 'offline'}` 
+        },
+          React.createElement(WarningOutlined), ' 网络连接已断开'
+        ),
+        React.createElement('div', { className: 'login-card' },
+          React.createElement('div', { className: 'login-header' },
+            React.createElement('h1', null, '青少年心理健康监护系统'),
+            React.createElement('p', null, '关爱青少年心理健康，从心开始')
+          ),
+          React.createElement('div', { className: 'login-body' },
+            agents.length === 0 
+              ? React.createElement('div', { className: 'empty-agents' },
+                  React.createElement(Empty, {
+                    description: '暂无可用智能体',
+                    image: Empty.PRESENTED_IMAGE_SIMPLE
+                  }),
+                  React.createElement(Button, {
+                    type: 'primary',
+                    onClick: loadInitialData,
+                    style: { marginTop: 16 }
+                  }, '刷新')
+                )
+              : React.createElement(React.Fragment, null,
+                  React.createElement(Form, {
+                    form: form,
+                    name: 'login',
+                    onFinish: onFinish,
+                    layout: 'vertical',
+                    size: 'large'
+                  },
+                    React.createElement(Form.Item, {
+                      name: 'agentName',
+                      label: '请输入用户名：',
+                      rules: [{ required: true, message: '请输入用户名' }],
+                      style: { marginBottom: 16 }
+                    },
+                      React.createElement(Input, {
+                        placeholder: '请输入用户名',
+                        prefix: React.createElement(UserOutlined),
+                        autoComplete: 'off',
+                        disabled: !isOnline
+                      })
+                    ),
+                    React.createElement(Form.Item, {
+                      name: 'password',
+                      label: '请输入密码：',
+                      rules: [{ required: true, message: '请输入密码' }],
+                      style: { marginBottom: 8 }
+                    },
+                      React.createElement(Input.Password, {
+                        placeholder: '请输入密码',
+                        prefix: React.createElement(LockOutlined),
+                        autoComplete: 'off',
+                        disabled: !isOnline
+                      })
+                    ),
+                    React.createElement(Form.Item, { style: { marginTop: 16, marginBottom: 0 } },
+                      React.createElement(Button, {
+                        type: 'primary',
+                        htmlType: 'submit',
+                        loading: loading,
+                        block: true,
+                        size: 'large',
+                        disabled: !isOnline
+                      }, 
+                        loading ? '登录中...' : '登录'
+                      )
+                    )
+                  )
+                )
+          ),
+          React.createElement('div', { className: 'login-footer' },
+            '© 2026 北京中科心智科技中心 - 关爱青少年心理健康'
+          )
+        )
+      );
+    }
+    
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(LoginPage));
+  </script>
+</body>
+</html>

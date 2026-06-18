@@ -1,0 +1,29 @@
+---
+description: xiaozhidialog2.5 SQLite 迁移与 DAO 规范
+globs: database/**
+alwaysApply: false
+---
+
+# xz Database 规范
+
+## 迁移
+
+- 变更只增 [`database/migration.js`](../../database/migration.js) 中 `MIGRATIONS` 条目
+- 禁止容器内 `sqlite3` 手工 DDL
+- 禁止 `docker exec` 直接修改 `./data/xiaozhi.db`
+- Schema 版本见 [`database/schema.js`](../../database/schema.js)
+
+## DAO 层
+
+- 数据访问集中在 `database/*-dao.js`
+- 新增表/字段：migration up/down + 对应 DAO 方法 + 测试
+
+## 多容器阶段（Docker 任务参考）
+
+- SQLite 文件挂载共享卷 `./data`
+- **单写者策略**：`xz-worker` 写同步数据；`xz-app`/`xz-admin` 读为主
+- 避免多容器同时写同一 SQLite 文件
+
+## 验证
+
+- 迁移后：`make db-migrate`（Docker 任务完成后）或容器内 `node -e` 触发 migration

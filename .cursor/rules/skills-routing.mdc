@@ -1,0 +1,26 @@
+---
+description: xiaozhidialog2.5 任务到 xz-* 技能的路由（本仓库专用）
+alwaysApply: true
+---
+
+# xz Skills 路由
+
+**本仓库独立** — 只用 `xz-*` 与 [AGENTS.md](../../AGENTS.md)，勿套用 NexusCD `nc-*` 或 joy-x 流程。
+
+编排入口：**[xz-workflow](../skills/xz-workflow/SKILL.md)**
+
+| 任务 | Skill | 备注 |
+|------|-------|------|
+| 会话编排 | `xz-workflow` | |
+| Docker | `xz-docker-dev` | 容器化后 |
+| SQLite 迁移 | `xz-db-migrate` | 完成且声称交付时再 `xz-verify` |
+| 功能/API/UI | `xz-feature` | |
+| Bug | `xz-bugfix` | + `systematic-debugging` |
+| **验证** | `xz-verify` | **仅声称完成或用户要求时** |
+| 安全 | `xz-security-review` | |
+
+## 禁用
+
+- Prisma / Supabase / shadcn MCP
+- 宿主机 `npm install` / `node server.js`
+- 其他项目的容器名、端口、Makefile 命令

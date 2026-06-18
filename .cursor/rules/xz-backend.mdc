@@ -1,0 +1,31 @@
+---
+description: xiaozhidialog2.5 Node.js/Express 后端约定
+globs: "**/*.js"
+alwaysApply: false
+---
+
+# xz Backend 规范
+
+## 入口与服务
+
+- 主服务：[`server.js`](../../server.js)（用户端 API + 静态页，默认 8300）
+- 后台：[`admin-server.js`](../../admin-server.js)（默认 8301）
+- 同步：[`sync-service.js`](../../sync-service.js) + Puppeteer
+- LLM：[`siliconflow.js`](../../siliconflow.js)
+
+## 编码约定
+
+- 配置经 `dotenv` + [`config-validator.js`](../../config-validator.js)
+- 日志用 [`logger.js`](../../logger.js)，禁止 `console.log` 泄露凭据
+- 安全中间件：[`security-middleware.js`](../../security-middleware.js)
+- 路径/文件名校验：参考 [`tests/validate-filename.test.js`](../../tests/validate-filename.test.js)
+- 禁止 `exec`/`spawn` 拼接未校验用户输入（命令注入）
+
+## 测试
+
+- Jest 测试在容器内运行：`make test`（Docker 任务完成后）
+- 测试文件：`tests/**/*.test.js`
+
+## 端口
+
+- 容器内仍用 8300/8301；对外仅经 nginx **18300**

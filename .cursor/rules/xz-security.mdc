@@ -1,0 +1,26 @@
+---
+description: xiaozhidialog2.5 安全编码规范（auth、注入、路径遍历）
+globs: "security-*,lib/admin*,routes/**"
+alwaysApply: false
+---
+
+# xz Security 规范
+
+## 已知风险域（见 `.trae/specs/fix-all-evaluation-issues/`）
+
+- 命令注入：`exec`/`spawn` 与用户输入
+- 路径遍历：文件读写路径须白名单/规范化
+- 凭据：禁止硬编码 API Key；只用 `.env`
+- 管理员认证：[`lib/admin-auth.js`](../../lib/admin-auth.js)
+
+## 必须遵守
+
+- 用户输入经 [`security-middleware.js`](../../security-middleware.js) 校验
+- 会话加密：[`session-manager.js`](../../session-manager.js)
+- 文件名/路径：使用已有 validate 工具，禁止 `../` 逃逸
+- 敏感改动完成后加载 `xz-security-review` + `review-security`
+
+## 日志
+
+- 审计日志写入 `logs/audit-*.log`
+- 禁止在日志中输出密码、Token、完整 API Key

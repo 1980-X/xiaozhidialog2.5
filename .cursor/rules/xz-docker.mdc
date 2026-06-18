@@ -1,0 +1,15 @@
+---
+description: xiaozhidialog2.5 Docker 与网络隔离；仅 xz-nginx 暴露宿主机端口
+alwaysApply: true
+---
+
+# xz Docker 规范
+
+- 仅 `xz-nginx` 映射宿主机端口（dev: **18300**）
+- `xz-app`、`xz-admin`、`xz-worker` 禁止在 compose 中添加 `ports`
+- 开发用 bind mount；启动/验证：`make up-build` → `make health`
+- 禁止宿主机 `npm install` / `node server.js` / PM2
+- 禁止 `docker exec` 进入容器改文件或手工改 SQLite
+- `docker compose down/rm` 仅限 xz 项目，不得影响其他运行容器
+- 镜像拉取遵循用户环境：`registry.linkease.net:5443`（kspeeder）
+- Docker Compose 未落地前：禁止在宿主机安装依赖或长期运行服务

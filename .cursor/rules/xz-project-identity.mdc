@@ -1,0 +1,17 @@
+---
+description: xiaozhidialog2.5 独立项目标识，禁止与其他仓库工作流混淆
+alwaysApply: true
+---
+
+# 项目身份
+
+- **本仓库**：`/home/wilber/project/xiaozhidialog2.5` — 青少年心理监护对话查询系统 v2.5
+- **容器前缀**：`xz-*`（如 `xz-nginx`、`xz-app`），**不是** NexusCD、joy-x 或其他项目的命名
+- **对外端口**：开发 `18300`（仅 nginx），内部 8300/8301
+- **编排入口**：仅 `.cursor/skills/xz-*` 与 [AGENTS.md](../../AGENTS.md)
+
+## 禁止混淆
+
+- 勿引用 NexusCD 的 `nc-*` 技能、路径、`8443` 端口或 goose 迁移流程
+- 勿引用 joy-x 的 `18881` 端口、`make db-seed`、PostgreSQL/Sequelize 约定
+- 其他项目的 `.cursor/` 配置仅作参考，**以本仓库 AGENTS.md 与 xz-* 为准**

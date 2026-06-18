@@ -1,0 +1,15 @@
+---
+description: xiaozhidialog2.5 Nginx 反向代理规范
+globs: nginx/**
+alwaysApply: false
+---
+
+# xz Nginx 规范
+
+- 唯一对外暴露端口在 compose 的 `nginx` 服务：`18300:80`
+- upstream 使用 Docker 服务名：`app:8300`、`admin:8301`
+- dev 路由建议：
+  - `/` → `http://app:8300`（用户端 + API）
+  - `/admin/` 或 `/admin.html` → `http://admin:8301`
+- 设置 `X-Forwarded-For`、`X-Forwarded-Proto`、`Host`
+- 禁止在 app/admin/worker 服务添加宿主机 `ports`

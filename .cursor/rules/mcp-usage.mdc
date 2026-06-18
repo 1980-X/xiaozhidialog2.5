@@ -1,0 +1,30 @@
+---
+description: MCP 与浏览器工具选用矩阵（xiaozhidialog2.5）
+alwaysApply: true
+---
+
+# MCP 使用策略
+
+| 任务 | 首选 | 禁止 |
+|------|------|------|
+| 用户端/后台 UI QA | **cursor-ide-browser** → `:18300` | — |
+| Express/Puppeteer/Jest 文档 | **context7** | — |
+| REST API 回归 | Postman MCP 或 `curl` 经 nginx | — |
+| 安全审查 | `review-security` + `xz-security-review` | — |
+| SQLite schema 变更 | `xz-db-migrate` + Shell | **Prisma / Supabase MCP** |
+| UI 设计 token | `ce-frontend-design` + DESIGN.md | shadcn MCP |
+
+## 浏览器优先级
+
+1. **cursor-ide-browser** MCP（CDP）
+2. plugin-browse-browser（fallback）
+
+## 项目 mcp.json
+
+[.cursor/mcp.json](../mcp.json) intentionally 留空 `{}`，避免与 Marketplace 插件重复注册。
+
+## QA 基准 URL（容器化后）
+
+- `http://localhost:18300/` — 用户端
+- `http://localhost:18300/admin.html` — 后台管理（经 nginx 路由）
+- 健康检查：`make health`（Docker 任务完成后）

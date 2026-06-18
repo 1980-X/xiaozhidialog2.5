@@ -1,0 +1,11 @@
+使用说明：README.md
+
+启动服务：node server.js
+
+
+✓ 服务器运行在 'http://localhost:8300
+✓ 后台管理服务运行在 http://localhost:8301
+✓ 后台管理页面：http://localhost:8301/admin.html
+
+
+

@@ -1,0 +1,43 @@
+---
+description: xiaozhidialog2.5 工程纪律（技能优先、按需验证）
+alwaysApply: true
+---
+
+# xz 工程纪律
+
+## 技能优先
+
+有 1% 可能适用技能时，**先读技能再行动**。用户指令 > 本仓库 xz-* 技能 > 通用 Superpowers。
+
+| 场景 | 技能 |
+|------|------|
+| 编排/不确定 | `xz-workflow` |
+| 执行 plan | `executing-plans` + `xz-workflow` |
+| Bug | `systematic-debugging` + `xz-bugfix` |
+| schema | `xz-db-migrate` |
+| 安全 | `xz-security-review` |
+| **声称实现完成 / PR 前** | `xz-verify` |
+
+## 验证（按需，非每轮必做）
+
+**何时跑 xz-verify：**
+
+- 本轮修改了 `server.js`、`admin-server.js`、`database/`、`public/`、docker/nginx 等**可运行代码**
+- 且向用户声称「已完成 / 通过 / 搞定」或用户明确要求验证
+
+**何时不跑、也不在回复结尾附验证说明：**
+
+- 纯问答、文档阅读、计划讨论、`.gitignore`/Cursor 配置检查
+- 用户说「只分析 / 只回答 / 言简意赅」
+- 未改运行时代码的会话
+
+声称完成时：**先跑命令、贴输出，再下结论**（配合 `verification-before-completion`）。
+
+## 回复纪律
+
+- 默认直接回答问题，**不要**在每轮结尾加「xz-verify 结论」或「fresh 输出」块
+- 多步任务用 TodoWrite；遇 blocker 向用户澄清
+
+## 入口
+
+[xz-workflow](../skills/xz-workflow/SKILL.md) + [AGENTS.md](../../AGENTS.md)

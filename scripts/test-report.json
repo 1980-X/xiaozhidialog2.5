@@ -1,0 +1,392 @@
+{
+  "summary": {
+    "total": 54,
+    "passed": 52,
+    "failed": 2,
+    "skipped": 0,
+    "passRate": "96.3%",
+    "duration": 1099,
+    "startTime": "2026-04-11T12:44:50.876Z",
+    "endTime": "2026-04-11T12:44:51.975Z"
+  },
+  "tests": [
+    {
+      "name": "数据库初始化",
+      "passed": true,
+      "message": "数据库初始化成功",
+      "duration": 35,
+      "timestamp": "2026-04-11T12:44:50.912Z"
+    },
+    {
+      "name": "数据库连接",
+      "passed": true,
+      "message": "数据库连接成功",
+      "duration": 35,
+      "timestamp": "2026-04-11T12:44:50.912Z"
+    },
+    {
+      "name": "数据库表结构",
+      "passed": true,
+      "message": "所有 7 个表创建成功",
+      "duration": 35,
+      "timestamp": "2026-04-11T12:44:50.912Z"
+    },
+    {
+      "name": "数据库索引",
+      "passed": true,
+      "message": "10 个索引创建成功",
+      "duration": 35,
+      "timestamp": "2026-04-11T12:44:50.912Z"
+    },
+    {
+      "name": "数据库版本管理",
+      "passed": true,
+      "message": "当前版本: 2",
+      "duration": 35,
+      "timestamp": "2026-04-11T12:44:50.912Z"
+    },
+    {
+      "name": "数据库统计",
+      "passed": true,
+      "message": "数据库大小: 144KB",
+      "duration": 36,
+      "timestamp": "2026-04-11T12:44:50.913Z"
+    },
+    {
+      "name": "数据库完整性",
+      "passed": true,
+      "message": "Database integrity check passed",
+      "duration": 36,
+      "timestamp": "2026-04-11T12:44:50.913Z"
+    },
+    {
+      "name": "扫描数据文件",
+      "passed": true,
+      "message": "智能体文件: 13, 分析文件: 9",
+      "duration": 26,
+      "timestamp": "2026-04-11T12:44:50.940Z"
+    },
+    {
+      "name": "数据迁移执行",
+      "passed": false,
+      "message": "Analysis file analysis-2026-03-27T04-08-10-248Z.json: Could not determine agent ID; Analysis file analysis-2026-03-27T04-15-09-811Z.json: Could not determine agent ID; Analysis file analysis-latest.json: Could not determine agent ID",
+      "duration": 58,
+      "timestamp": "2026-04-11T12:44:50.972Z"
+    },
+    {
+      "name": "迁移状态查询",
+      "passed": true,
+      "message": "状态: completed, 已迁移文件: 20",
+      "duration": 63,
+      "timestamp": "2026-04-11T12:44:50.977Z"
+    },
+    {
+      "name": "迁移验证",
+      "passed": false,
+      "message": "Agent agent1 not found in database (from agent1_2026-03-27T03-29-27-505Z.json); Agent agent1 not found in database (from agent1_2026-03-27T06-12-50-926Z.json); Agent agent1 not found in database (from agent1_2026-03-27T14-56-04-311Z.json); Agent agent2 not found in database (from agent2_2026-03-27T03-29-27-505Z.json); Agent agent2 not found in database (from agent2_2026-03-27T06-12-50-926Z.json); Agent agent2 not found in database (from agent2_2026-03-27T14-56-04-311Z.json); Agent agent3 not found in database (from agent3_2026-03-27T03-29-27-505Z.json); Agent agent3 not found in database (from agent3_2026-03-27T06-12-50-926Z.json); Agent agent3 not found in database (from agent3_2026-03-27T14-56-04-311Z.json)",
+      "duration": 70,
+      "timestamp": "2026-04-11T12:44:50.984Z"
+    },
+    {
+      "name": "数据库数据统计",
+      "passed": true,
+      "message": "智能体: 1, 话题: 2, 记录: 174, 分析: 12, 会话: 2",
+      "duration": 70,
+      "timestamp": "2026-04-11T12:44:50.984Z"
+    },
+    {
+      "name": "原始文件保留",
+      "passed": true,
+      "message": "保留 13 个原始文件",
+      "duration": 70,
+      "timestamp": "2026-04-11T12:44:50.984Z"
+    },
+    {
+      "name": "登录状态查询",
+      "passed": true,
+      "message": "状态: logged_out, 已登录: false",
+      "duration": 807,
+      "timestamp": "2026-04-11T12:44:51.791Z"
+    },
+    {
+      "name": "本地会话检查",
+      "passed": true,
+      "message": "会话有效, 来源: database",
+      "duration": 807,
+      "timestamp": "2026-04-11T12:44:51.791Z"
+    },
+    {
+      "name": "会话数据库存储",
+      "passed": true,
+      "message": "数据库中有 2 个会话记录",
+      "duration": 807,
+      "timestamp": "2026-04-11T12:44:51.791Z"
+    },
+    {
+      "name": "会话过期检测",
+      "passed": true,
+      "message": "发现 0 个过期会话",
+      "duration": 807,
+      "timestamp": "2026-04-11T12:44:51.791Z"
+    },
+    {
+      "name": "事件监听",
+      "passed": true,
+      "message": "事件系统工作正常",
+      "duration": 807,
+      "timestamp": "2026-04-11T12:44:51.791Z"
+    },
+    {
+      "name": "会话加载",
+      "passed": true,
+      "message": "会话加载成功, 用户: kaizz",
+      "duration": 807,
+      "timestamp": "2026-04-11T12:44:51.791Z"
+    },
+    {
+      "name": "同步日志创建",
+      "passed": true,
+      "message": "创建同步日志 ID: 9",
+      "duration": 56,
+      "timestamp": "2026-04-11T12:44:51.847Z"
+    },
+    {
+      "name": "同步日志查询",
+      "passed": true,
+      "message": "最新同步: success",
+      "duration": 56,
+      "timestamp": "2026-04-11T12:44:51.847Z"
+    },
+    {
+      "name": "同步状态统计",
+      "passed": true,
+      "message": "统计了 2 种同步类型",
+      "duration": 56,
+      "timestamp": "2026-04-11T12:44:51.847Z"
+    },
+    {
+      "name": "调度器状态",
+      "passed": true,
+      "message": "运行中: false, 任务数: 0",
+      "duration": 57,
+      "timestamp": "2026-04-11T12:44:51.848Z"
+    },
+    {
+      "name": "同步日志更新",
+      "passed": true,
+      "message": "更新了 1 条记录",
+      "duration": 57,
+      "timestamp": "2026-04-11T12:44:51.848Z"
+    },
+    {
+      "name": "失败同步记录",
+      "passed": true,
+      "message": "最近 0 次失败",
+      "duration": 57,
+      "timestamp": "2026-04-11T12:44:51.848Z"
+    },
+    {
+      "name": "运行中同步",
+      "passed": true,
+      "message": "0 个同步任务运行中",
+      "duration": 57,
+      "timestamp": "2026-04-11T12:44:51.848Z"
+    },
+    {
+      "name": "智能体列表获取",
+      "passed": true,
+      "message": "获取到 1 个智能体",
+      "duration": 3,
+      "timestamp": "2026-04-11T12:44:51.851Z"
+    },
+    {
+      "name": "智能体数据库存储",
+      "passed": true,
+      "message": "数据库中有 1 个智能体",
+      "duration": 3,
+      "timestamp": "2026-04-11T12:44:51.851Z"
+    },
+    {
+      "name": "智能体密码验证",
+      "passed": true,
+      "message": "验证结果: false",
+      "duration": 3,
+      "timestamp": "2026-04-11T12:44:51.851Z"
+    },
+    {
+      "name": "智能体搜索",
+      "passed": true,
+      "message": "搜索 \"age\" 找到 1 个结果",
+      "duration": 3,
+      "timestamp": "2026-04-11T12:44:51.851Z"
+    },
+    {
+      "name": "智能体统计",
+      "passed": true,
+      "message": "共 1 个智能体",
+      "duration": 3,
+      "timestamp": "2026-04-11T12:44:51.851Z"
+    },
+    {
+      "name": "智能体详情",
+      "passed": true,
+      "message": "话题: 2, 消息: 174",
+      "duration": 3,
+      "timestamp": "2026-04-11T12:44:51.851Z"
+    },
+    {
+      "name": "分析结果数据库读取",
+      "passed": true,
+      "message": "数据库中有 10 条分析记录",
+      "duration": 91,
+      "timestamp": "2026-04-11T12:44:51.942Z"
+    },
+    {
+      "name": "智能体聊天记录读取",
+      "passed": true,
+      "message": "智能体 agent4: 2 个话题, 160 条记录",
+      "duration": 91,
+      "timestamp": "2026-04-11T12:44:51.942Z"
+    },
+    {
+      "name": "分析结果缓存",
+      "passed": true,
+      "message": "缓存未命中",
+      "duration": 91,
+      "timestamp": "2026-04-11T12:44:51.942Z"
+    },
+    {
+      "name": "分析结果统计",
+      "passed": true,
+      "message": "共 12 条分析结果",
+      "duration": 91,
+      "timestamp": "2026-04-11T12:44:51.942Z"
+    },
+    {
+      "name": "分析结果历史",
+      "passed": true,
+      "message": "5 条历史记录",
+      "duration": 91,
+      "timestamp": "2026-04-11T12:44:51.942Z"
+    },
+    {
+      "name": "分析结果创建",
+      "passed": true,
+      "message": "创建 ID: 14",
+      "duration": 91,
+      "timestamp": "2026-04-11T12:44:51.942Z"
+    },
+    {
+      "name": "分析结果查询",
+      "passed": true,
+      "message": "查询结果: 找到",
+      "duration": 91,
+      "timestamp": "2026-04-11T12:44:51.942Z"
+    },
+    {
+      "name": "分析结果删除",
+      "passed": true,
+      "message": "删除了 1 条记录",
+      "duration": 92,
+      "timestamp": "2026-04-11T12:44:51.943Z"
+    },
+    {
+      "name": "获取数据库路径",
+      "passed": true,
+      "message": "路径: E:\\HTP\\xiaozhidialog2.0\\data\\xiaozhi.db",
+      "duration": 0,
+      "timestamp": "2026-04-11T12:44:51.943Z"
+    },
+    {
+      "name": "创建备份",
+      "passed": true,
+      "message": "备份路径: E:\\HTP\\xiaozhidialog2.0\\data\\backups\\xiaozhi-backup-2026-04-11T12-44-51-944Z.db",
+      "duration": 20,
+      "timestamp": "2026-04-11T12:44:51.963Z"
+    },
+    {
+      "name": "列出备份",
+      "passed": true,
+      "message": "发现 3 个备份文件",
+      "duration": 21,
+      "timestamp": "2026-04-11T12:44:51.964Z"
+    },
+    {
+      "name": "备份文件验证",
+      "passed": true,
+      "message": "备份大小: 144KB",
+      "duration": 21,
+      "timestamp": "2026-04-11T12:44:51.964Z"
+    },
+    {
+      "name": "数据库统计",
+      "passed": true,
+      "message": "表数: 7, 大小: 144KB",
+      "duration": 22,
+      "timestamp": "2026-04-11T12:44:51.965Z"
+    },
+    {
+      "name": "智能体查询性能",
+      "passed": true,
+      "message": "0ms (阈值: 100ms)",
+      "duration": 0,
+      "timestamp": "2026-04-11T12:44:51.965Z"
+    },
+    {
+      "name": "话题查询性能",
+      "passed": true,
+      "message": "0ms (阈值: 100ms)",
+      "duration": 0,
+      "timestamp": "2026-04-11T12:44:51.966Z"
+    },
+    {
+      "name": "聊天记录查询性能",
+      "passed": true,
+      "message": "0ms (阈值: 100ms)",
+      "duration": 0,
+      "timestamp": "2026-04-11T12:44:51.966Z"
+    },
+    {
+      "name": "分析结果查询性能",
+      "passed": true,
+      "message": "0ms (阈值: 100ms)",
+      "duration": 0,
+      "timestamp": "2026-04-11T12:44:51.966Z"
+    },
+    {
+      "name": "会话查询性能",
+      "passed": true,
+      "message": "0ms (阈值: 100ms)",
+      "duration": 0,
+      "timestamp": "2026-04-11T12:44:51.966Z"
+    },
+    {
+      "name": "同步日志查询性能",
+      "passed": true,
+      "message": "0ms (阈值: 100ms)",
+      "duration": 0,
+      "timestamp": "2026-04-11T12:44:51.966Z"
+    },
+    {
+      "name": "批量插入性能",
+      "passed": true,
+      "message": "1ms 插入 100 条记录",
+      "duration": 1,
+      "timestamp": "2026-04-11T12:44:51.967Z"
+    },
+    {
+      "name": "复杂查询性能",
+      "passed": true,
+      "message": "0ms",
+      "duration": 0,
+      "timestamp": "2026-04-11T12:44:51.975Z"
+    },
+    {
+      "name": "性能测试汇总",
+      "passed": true,
+      "message": "平均: 0.13ms, 最大: 1ms, 最小: 0ms",
+      "duration": 10,
+      "timestamp": "2026-04-11T12:44:51.975Z"
+    }
+  ]
+}

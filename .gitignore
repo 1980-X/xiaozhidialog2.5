@@ -1,0 +1,49 @@
+node_modules/
+.env
+data/
+session/
+logs/
+analysis/
+coverage/
+*.db
+*.db-shm
+*.db-wal
+*.png
+*.log
+.trae/
+
+# Cursor hooks 运行时状态
+.cursor/hooks/state/
+
+# 运行时数据（补充）
+sessions/
+*.pid
+.puppeteer/
+
+# 构建与测试产物
+dist/
+build/
+.nyc_output/
+
+# 环境变量变体
+.env.local
+.env.*.local
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# npm
+npm-debug.log*
+.yarn-integrity
+
+# Docker 本地 override（未来）
+docker-compose.override.yml
+.docker/
+
+# Git worktrees（using-git-worktrees）
+.worktrees/
+worktrees/
